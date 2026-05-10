@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STEM Integration in Laboratory Teaching</title>
+<style>
+/* ============================================================
+   STEM LAB PRESENTATION — GLOBAL STYLES
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --bg-dark: #050d1a;
+  --bg-panel: #0a1628;
+  --bg-card: #0f2040;
+  --accent-blue: #00aaff;
+  --accent-cyan: #00e5ff;
+  --accent-green: #00ff88;
+  --accent-teal: #00bfa5;
+  --accent-purple: #7c4dff;
+  --accent-orange: #ff6d00;
+  --text-primary: #e8f4fd;
+  --text-secondary: #8ab4cc;
+  --text-muted: #4a7a99;
+  --glow-blue: 0 0 20px rgba(0,170,255,0.5);
+  --glow-green: 0 0 20px rgba(0,255,136,0.5);
+  --glow-cyan: 0 0 20px rgba(0,229,255,0.5);
+  --border-subtle: rgba(0,170,255,0.15);
+  --border-glow: rgba(0,170,255,0.5);
+  --gradient-stem: linear-gradient(135deg, #00aaff, #00ff88);
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Exo 2', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --slide-transition: 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ============================================================
+   PARTICLE CANVAS
+   ============================================================ */
+#particles-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+#app {
+  position: relative; z-index: 1;
+  width: 100vw; height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* ============================================================
+   TOP NAV BAR
+   ============================================================ */
+#topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 52px;
+  background: rgba(5,13,26,0.95);
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  flex-shrink: 0; z-index: 100;
+}
+
+#topbar .brand {
+  font-family: var(--font-display);
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+#topbar .nav-controls {
+  display: flex; align-items: center; gap: 8px;
+}
+
+.nav-btn {
+  background: rgba(0,170,255,0.1);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-blue);
+  padding: 6px 14px; border-radius: 6px;
+  font-family: var(--font-body); font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+.nav-btn:hover { background: rgba(0,170,255,0.2); border-color: var(--accent-blue); box-shadow: var(--glow-blue); }
+.nav-btn.active { background: rgba(0,170,255,0.25); border-color: var(--accent-cyan); }
+
+#slide-counter {
+  font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+/* ============================================================
+   MAIN CONTENT AREA
+   ============================================================ */
+#main {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+#sidebar {
+  width: 200px; flex-shrink: 0;
+  background: rgba(5,13,26,0.97);
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto; overflow-x: hidden;
+  transition: width 0.3s ease;
+  z-index: 50;
+}
+
+#sidebar.collapsed { width: 0; }
+
+#sidebar::-webkit-scrollbar { width: 4px; }
+#sidebar::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
+
+.sidebar-section-label {
+  font-family: var(--font-display); font-size: 0.55rem;
+  color: var(--text-muted); letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 12px 14px 6px;
+}
+
+.slide-thumb {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap; overflow: hidden;
+}
+
+.slide-thumb:hover { background: rgba(0,170,255,0.08); border-left-color: var(--accent-blue); }
+.slide-thumb.active { background: rgba(0,170,255,0.15); border-left-color: var(--accent-cyan); }
+
+.slide-thumb .snum {
+  font-family: var(--font-mono); font-size: 0.65rem;
+  color: var(--text-muted); min-width: 22px;
+}
+.slide-thumb.active .snum { color: var(--accent-cyan); }
+
+.slide-thumb .stitle {
+  font-size: 0.72rem; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.slide-thumb.active .stitle { color: var(--text-primary); }
+
+/* ============================================================
+   SLIDE VIEWPORT
+   ============================================================ */
+#slide-viewport {
+  flex: 1; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.slide {
+  position: absolute;
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; transform: translateX(60px);
+  transition: opacity var(--slide-transition), transform var(--slide-transition);
+  pointer-events: none;
+}
+.slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+.slide.exit-left { opacity: 0; transform: translateX(-60px); }
+
+/* Slide inner container */
+.slide-inner {
+  width: 100%; max-width: 960px; height: 100%;
+  max-height: 640px;
+  display: flex; flex-direction: column;
+  background: rgba(10,22,40,0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 1px rgba(0,170,255,0.2);
+}
+
+/* Slide header band */
+.slide-header {
+  padding: 16px 28px 14px;
+  background: linear-gradient(90deg, rgba(0,170,255,0.12) 0%, rgba(0,255,136,0.06) 100%);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+
+.slide-tag {
+  font-family: var(--font-display); font-size: 0.55rem;
+  letter-spacing: 0.2em; color: var(--accent-green);
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.3);
+  padding: 3px 8px; border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.slide-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-cyan);
+  letter-spacing: 0.05em;
+  text-shadow: var(--glow-cyan);
+}
+
+/* Slide body */
+.slide-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 24px 28px;
+}
+.slide-body::-webkit-scrollbar { width: 4px; }
+.slide-body::-webkit-scrollbar-thumb { background: var(--border-subtle); }
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+#progress-bar-container {
+  height: 3px; background: rgba(0,170,255,0.1);
+  flex-shrink: 0;
+}
+#progress-bar {
+  height: 100%;
+  background: var(--gradient-stem);
+  transition: width 0.4s ease;
+  box-shadow: var(--glow-green);
+}
+
+/* ============================================================
+   BOTTOM CONTROLS
+   ============================================================ */
+#bottom-controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; padding: 10px 20px; height: 54px;
+  background: rgba(5,13,26,0.95);
+  border-top: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.ctrl-btn {
+  background: rgba(0,170,255,0.1);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-blue);
+  width: 40px; height: 40px; border-radius: 8px;
+  font-size: 1rem; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.ctrl-btn:hover { background: rgba(0,170,255,0.22); border-color: var(--accent-blue); box-shadow: var(--glow-blue); }
+.ctrl-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.ctrl-btn.primary {
+  background: rgba(0,170,255,0.2);
+  border-color: var(--accent-blue);
+  color: var(--accent-cyan);
+  width: auto; padding: 0 20px; font-size: 0.85rem;
+  font-family: var(--font-body); font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.ctrl-btn.primary:hover { background: var(--accent-blue); color: var(--bg-dark); }
+
+/* ============================================================
+   SLIDE 1 — TITLE SLIDE
+   ============================================================ */
+.title-slide {
+  text-align: center; padding: 30px 40px !important;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px;
+}
+
+.stem-logo-ring {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-blue);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+.stem-logo-ring::before, .stem-logo-ring::after {
+  content: ''; position: absolute; border-radius: 50%;
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+.stem-logo-ring::before {
+  width: 110%; height: 110%;
+  border: 1px solid rgba(0,229,255,0.3);
+  animation-delay: 0.5s;
+}
+.stem-logo-ring::after {
+  width: 125%; height: 125%;
+  border: 1px solid rgba(0,255,136,0.15);
+  animation-delay: 1s;
+}
+@keyframes ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+.stem-letters {
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 900;
+  background: var(--gradient-stem);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: 0.1em;
+}
+
+.main-title {
+  font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 900; line-height: 1.2;
+  color: var(--text-primary);
+  text-shadow: var(--glow-blue);
+  max-width: 700px;
+}
+.main-title span { color: var(--accent-cyan); }
+
+.subtitle-text {
+  font-size: 1rem; color: var(--text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.presenter-block {
+  background: rgba(0,170,255,0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px; padding: 14px 30px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.presenter-block .presenter-name {
+  font-family: var(--font-display); font-size: 0.95rem;
+  color: var(--accent-green);
+}
+.presenter-block .institution {
+  font-size: 0.82rem; color: var(--text-muted);
+}
+
+.stem-badge-row {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+}
+.stem-badge {
+  padding: 5px 14px; border-radius: 20px; font-size: 0.72rem;
+  font-weight: 700; letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  animation: badge-glow 2s ease-in-out infinite alternate;
+}
+.badge-s { background: rgba(0,170,255,0.15); border: 1px solid var(--accent-blue); color: var(--accent-blue); }
+.badge-t { background: rgba(0,229,255,0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+.badge-e { background: rgba(0,255,136,0.12); border: 1px solid var(--accent-green); color: var(--accent-green); }
+.badge-m { background: rgba(124,77,255,0.15); border: 1px solid var(--accent-purple); color: var(--accent-purple); }
+@keyframes badge-glow {
+  from { box-shadow: none; }
+  to { box-shadow: 0 0 12px currentColor; }
+}
+
+/* ============================================================
+   OBJECTIVES SLIDE
+   ============================================================ */
+.objectives-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.obj-item {
+  background: rgba(0,170,255,0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px; padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+  transition: all 0.3s;
+  cursor: default;
+}
+.obj-item:hover {
+  background: rgba(0,170,255,0.12);
+  border-color: var(--accent-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--glow-blue);
+}
+.obj-num {
+  font-family: var(--font-display); font-size: 1.3rem;
+  font-weight: 900; color: var(--accent-cyan);
+  opacity: 0.4; line-height: 1;
+  flex-shrink: 0;
+}
+.obj-text {
+  font-size: 0.85rem; line-height: 1.5;
+  color: var(--text-primary);
+}
+.obj-text strong { color: var(--accent-green); }
+
+/* ============================================================
+   INFO CARDS
+   ============================================================ */
+.info-grid {
+  display: grid; gap: 12px;
+}
+.info-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.info-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+.info-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.info-card {
+  background: rgba(0,170,255,0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px; padding: 16px;
+  transition: all 0.3s; cursor: default;
+  position: relative; overflow: hidden;
+}
+.info-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--gradient-stem); opacity: 0;
+  transition: opacity 0.3s;
+}
+.info-card:hover { background: rgba(0,170,255,0.1); transform: translateY(-3px); box-shadow: var(--glow-blue); }
+.info-card:hover::before { opacity: 1; }
+
+.card-icon { font-size: 1.8rem; margin-bottom: 8px; }
+.card-title { font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px; letter-spacing: 0.05em; }
+.card-body { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
+
+/* Colored variants */
+.card-blue { border-color: rgba(0,170,255,0.3); }
+.card-cyan { border-color: rgba(0,229,255,0.3); }
+.card-green { border-color: rgba(0,255,136,0.3); }
+.card-purple { border-color: rgba(124,77,255,0.3); }
+.card-orange { border-color: rgba(255,109,0,0.3); }
+.card-teal { border-color: rgba(0,191,165,0.3); }
+
+.card-blue .card-title { color: var(--accent-blue); }
+.card-cyan .card-title { color: var(--accent-cyan); }
+.card-green .card-title { color: var(--accent-green); }
+.card-purple .card-title { color: var(--accent-purple); }
+.card-orange .card-title { color: var(--accent-orange); }
+.card-teal .card-title { color: var(--accent-teal); }
+
+/* ============================================================
+   STEM COMPONENT CARDS (hover reveal)
+   ============================================================ */
+.stem-comp-card {
+  background: rgba(10,22,40,0.9);
+  border-radius: 14px; padding: 20px 16px;
+  text-align: center; cursor: default;
+  transition: all 0.4s; overflow: hidden;
+  position: relative;
+  border: 2px solid transparent;
+  min-height: 160px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.stem-comp-card .comp-icon { font-size: 2.4rem; transition: transform 0.3s; }
+.stem-comp-card .comp-letter {
+  font-family: var(--font-display); font-size: 2rem; font-weight: 900;
+  transition: all 0.3s;
+}
+.stem-comp-card .comp-word {
+  font-family: var(--font-display); font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.stem-comp-card .comp-detail {
+  font-size: 0.75rem; color: var(--text-secondary);
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: all 0.4s; line-height: 1.5;
+}
+.stem-comp-card:hover { transform: translateY(-6px); }
+.stem-comp-card:hover .comp-icon { transform: scale(1.2) rotate(-5deg); }
+.stem-comp-card:hover .comp-detail { max-height: 80px; opacity: 1; margin-top: 6px; }
+
+.scomp-s { border-color: var(--accent-blue); }
+.scomp-s .comp-letter { color: var(--accent-blue); }
+.scomp-s:hover { box-shadow: 0 0 30px rgba(0,170,255,0.3); background: rgba(0,170,255,0.08); }
+
+.scomp-t { border-color: var(--accent-cyan); }
+.scomp-t .comp-letter { color: var(--accent-cyan); }
+.scomp-t:hover { box-shadow: 0 0 30px rgba(0,229,255,0.3); background: rgba(0,229,255,0.08); }
+
+.scomp-e { border-color: var(--accent-green); }
+.scomp-e .comp-letter { color: var(--accent-green); }
+.scomp-e:hover { box-shadow: 0 0 30px rgba(0,255,136,0.3); background: rgba(0,255,136,0.08); }
+
+.scomp-m { border-color: var(--accent-purple); }
+.scomp-m .comp-letter { color: var(--accent-purple); }
+.scomp-m:hover { box-shadow: 0 0 30px rgba(124,77,255,0.3); background: rgba(124,77,255,0.08); }
+
+/* ============================================================
+   FLOWCHART
+   ============================================================ */
+.flowchart {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; flex-wrap: nowrap; overflow-x: auto;
+  padding: 10px 0;
+}
+.flow-step {
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0; min-width: 100px;
+}
+.flow-box {
+  background: rgba(0,170,255,0.1);
+  border: 2px solid var(--accent-blue);
+  border-radius: 10px; padding: 10px 12px;
+  text-align: center; cursor: default;
+  transition: all 0.3s; width: 100px;
+}
+.flow-box:hover {
+  background: rgba(0,170,255,0.2);
+  box-shadow: var(--glow-blue); transform: scale(1.05);
+}
+.flow-num {
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 900;
+  color: var(--accent-cyan); line-height: 1;
+}
+.flow-label {
+  font-family: var(--font-display); font-size: 0.65rem;
+  font-weight: 700; color: var(--text-primary);
+  margin-top: 4px; letter-spacing: 0.05em;
+}
+.flow-sub { font-size: 0.62rem; color: var(--text-muted); margin-top: 3px; }
+.flow-arrow {
+  font-size: 1.4rem; color: var(--accent-green);
+  margin: 0 4px; flex-shrink: 0; align-self: center;
+}
+
+/* ============================================================
+   LIST STYLES
+   ============================================================ */
+.stem-list {
+  list-style: none; display: flex; flex-direction: column; gap: 8px;
+}
+.stem-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 12px;
+  background: rgba(0,170,255,0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px; font-size: 0.84rem;
+  transition: all 0.2s;
+}
+.stem-list li:hover { background: rgba(0,170,255,0.1); border-color: var(--accent-blue); }
+.stem-list li .bullet { color: var(--accent-green); flex-shrink: 0; font-size: 1rem; }
+.stem-list li strong { color: var(--accent-cyan); }
+
+/* ============================================================
+   REFERENCES
+   ============================================================ */
+.ref-item {
+  padding: 10px 14px; margin-bottom: 8px;
+  background: rgba(0,170,255,0.04);
+  border-left: 3px solid var(--accent-blue);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.76rem; line-height: 1.6; color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.ref-item:hover { background: rgba(0,170,255,0.08); border-left-color: var(--accent-cyan); }
+.ref-item a { color: var(--accent-cyan); text-decoration: none; }
+.ref-item a:hover { text-decoration: underline; }
+
+.ref-heading {
+  font-family: var(--font-display); font-size: 0.7rem;
+  color: var(--accent-green); letter-spacing: 0.15em;
+  margin: 14px 0 8px; text-transform: uppercase;
+}
+
+/* ============================================================
+   GAME SECTION
+   ============================================================ */
+#game-container {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  padding: 0;
+}
+
+#game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px;
+  background: rgba(0,0,0,0.4);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.game-title-bar {
+  font-family: var(--font-display); font-size: 0.8rem;
+  color: var(--accent-cyan); letter-spacing: 0.1em;
+}
+
+.game-stats {
+  display: flex; gap: 14px; align-items: center;
+}
+
+.stat-chip {
+  background: rgba(0,170,255,0.1);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px; padding: 4px 10px;
+  font-family: var(--font-mono); font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+.stat-chip span { color: var(--accent-green); font-weight: 700; }
+
+#game-progress-bar {
+  height: 4px; background: rgba(0,170,255,0.1);
+  flex-shrink: 0;
+}
+#game-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+  transition: width 0.4s ease;
+}
+
+#game-body {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+#game-body::-webkit-scrollbar { width: 4px; }
+#game-body::-webkit-scrollbar-thumb { background: var(--border-subtle); }
+
+/* Level selector */
+.level-selector {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; padding: 20px 0;
+}
+.level-selector h2 {
+  font-family: var(--font-display); font-size: 1.3rem;
+  color: var(--accent-cyan); text-align: center;
+  text-shadow: var(--glow-cyan);
+}
+.level-cards {
+  display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+}
+.level-card {
+  background: rgba(0,170,255,0.08);
+  border: 2px solid var(--border-subtle);
+  border-radius: 14px; padding: 20px 24px;
+  text-align: center; cursor: pointer;
+  transition: all 0.3s; min-width: 160px;
+}
+.level-card:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(0,229,255,0.12);
+  transform: translateY(-4px);
+  box-shadow: var(--glow-cyan);
+}
+.level-card.locked { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+.level-card.completed { border-color: var(--accent-green); }
+
+.level-num {
+  font-family: var(--font-display); font-size: 2rem; font-weight: 900;
+  color: var(--accent-blue);
+}
+.level-name {
+  font-family: var(--font-display); font-size: 0.7rem;
+  color: var(--text-primary); margin-top: 6px; letter-spacing: 0.05em;
+}
+.level-desc { font-size: 0.72rem; color: var(--text-muted); margin-top: 6px; }
+.level-badge {
+  margin-top: 8px; font-size: 0.65rem; color: var(--accent-green);
+  font-family: var(--font-mono);
+}
+
+/* Drag & Drop game layout */
+.dnd-question {
+  background: rgba(0,170,255,0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px; padding: 14px;
+}
+.dnd-instruction {
+  font-size: 0.82rem; color: var(--text-secondary);
+  margin-bottom: 12px; line-height: 1.4;
+}
+.dnd-instruction strong { color: var(--accent-cyan); }
+
+.drag-items-row {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.drag-item {
+  background: rgba(0,229,255,0.12);
+  border: 1px solid rgba(0,229,255,0.4);
+  border-radius: 8px; padding: 6px 14px;
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--accent-cyan);
+  cursor: grab; transition: all 0.2s;
+  user-select: none; touch-action: none;
+}
+.drag-item:hover { background: rgba(0,229,255,0.22); box-shadow: var(--glow-cyan); transform: scale(1.03); }
+.drag-item.dragging { opacity: 0.5; cursor: grabbing; }
+.drag-item.placed { opacity: 0.3; pointer-events: none; }
+.drag-item.used { display: none; }
+
+.drop-zones-grid {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.drop-zone-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.drop-zone-label {
+  font-size: 0.78rem; color: var(--text-secondary);
+  min-width: 180px; flex-shrink: 0; line-height: 1.4;
+}
+.drop-zone {
+  min-width: 160px; min-height: 36px;
+  border: 2px dashed rgba(0,170,255,0.3);
+  border-radius: 8px; padding: 4px 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; color: var(--text-muted);
+  transition: all 0.2s; cursor: default;
+  position: relative;
+}
+.drop-zone.dragover {
+  border-color: var(--accent-cyan);
+  background: rgba(0,229,255,0.1);
+  box-shadow: var(--glow-cyan);
+}
+.drop-zone.correct {
+  border-color: var(--accent-green);
+  background: rgba(0,255,136,0.1);
+  color: var(--accent-green);
+}
+.drop-zone.incorrect {
+  border-color: var(--accent-orange);
+  background: rgba(255,109,0,0.1);
+  color: var(--accent-orange);
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+}
+
+.drop-zone .placed-item {
+  background: rgba(0,229,255,0.15);
+  border: 1px solid rgba(0,229,255,0.4);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.76rem; color: var(--accent-cyan);
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.drop-zone.correct .placed-item {
+  background: rgba(0,255,136,0.15);
+  border-color: rgba(0,255,136,0.4);
+  color: var(--accent-green);
+}
+.drop-zone.incorrect .placed-item {
+  background: rgba(255,109,0,0.15);
+  border-color: rgba(255,109,0,0.4);
+  color: var(--accent-orange);
+}
+.placed-item .remove-btn {
+  font-size: 0.65rem; cursor: pointer;
+  color: var(--text-muted);
+}
+.placed-item .remove-btn:hover { color: var(--accent-orange); }
+
+/* Ordering game */
+.order-pool {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.order-item {
+  background: rgba(124,77,255,0.12);
+  border: 1px solid rgba(124,77,255,0.4);
+  border-radius: 8px; padding: 6px 14px;
+  font-size: 0.78rem; color: var(--accent-purple);
+  cursor: grab; transition: all 0.2s;
+  user-select: none; touch-action: none;
+}
+.order-item:hover { background: rgba(124,77,255,0.22); box-shadow: 0 0 12px rgba(124,77,255,0.4); }
+.order-item.dragging { opacity: 0.5; }
+
+.order-sequence {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.order-slot {
+  min-width: 100px; min-height: 36px;
+  border: 2px dashed rgba(124,77,255,0.3);
+  border-radius: 8px; padding: 4px 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; color: var(--text-muted);
+  transition: all 0.2s;
+  position: relative;
+}
+.order-slot .slot-num {
+  position: absolute; top: -10px; left: 6px;
+  font-family: var(--font-mono); font-size: 0.6rem;
+  color: var(--accent-purple); background: var(--bg-panel);
+  padding: 1px 4px; border-radius: 3px;
+}
+.order-slot.dragover { border-color: var(--accent-purple); background: rgba(124,77,255,0.1); }
+.order-slot.correct { border-color: var(--accent-green); }
+.order-slot.incorrect { border-color: var(--accent-orange); animation: shake 0.4s ease; }
+
+/* Classification game */
+.classify-pool {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+}
+.classify-item {
+  background: rgba(0,191,165,0.12);
+  border: 1px solid rgba(0,191,165,0.4);
+  border-radius: 8px; padding: 6px 14px;
+  font-size: 0.78rem; color: var(--accent-teal);
+  cursor: grab; transition: all 0.2s;
+  user-select: none; touch-action: none;
+}
+.classify-item:hover { background: rgba(0,191,165,0.22); }
+.classify-item.dragging { opacity: 0.5; }
+
+.classify-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.classify-bucket {
+  background: rgba(0,0,0,0.3);
+  border: 2px dashed var(--border-subtle);
+  border-radius: 10px; padding: 10px;
+  min-height: 80px;
+}
+.classify-bucket-label {
+  font-family: var(--font-display); font-size: 0.65rem;
+  font-weight: 700; letter-spacing: 0.1em;
+  margin-bottom: 8px; text-align: center;
+}
+.classify-bucket.dragover { border-color: var(--accent-teal); background: rgba(0,191,165,0.06); }
+.classify-bucket .bucket-items {
+  display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px;
+}
+.bucket-chip {
+  font-size: 0.72rem; padding: 3px 10px;
+  border-radius: 6px; cursor: pointer;
+  transition: all 0.2s;
+}
+.bucket-chip:hover { opacity: 0.7; }
+.bucket-chip.correct { background: rgba(0,255,136,0.15); border: 1px solid rgba(0,255,136,0.4); color: var(--accent-green); }
+.bucket-chip.incorrect { background: rgba(255,109,0,0.15); border: 1px solid rgba(255,109,0,0.4); color: var(--accent-orange); animation: shake 0.4s ease; }
+.bucket-chip.neutral { background: rgba(0,191,165,0.12); border: 1px solid rgba(0,191,165,0.4); color: var(--accent-teal); }
+
+/* Submit & feedback */
+.game-action-row {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin-top: 10px;
+}
+.game-btn {
+  padding: 8px 20px; border-radius: 8px;
+  font-family: var(--font-body); font-size: 0.8rem; font-weight: 700;
+  cursor: pointer; border: 2px solid; transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+.game-btn.submit {
+  background: rgba(0,170,255,0.15);
+  border-color: var(--accent-blue); color: var(--accent-cyan);
+}
+.game-btn.submit:hover { background: var(--accent-blue); color: var(--bg-dark); box-shadow: var(--glow-blue); }
+.game-btn.check {
+  background: rgba(0,255,136,0.1);
+  border-color: var(--accent-green); color: var(--accent-green);
+}
+.game-btn.check:hover { background: var(--accent-green); color: var(--bg-dark); box-shadow: var(--glow-green); }
+.game-btn.reset-q {
+  background: rgba(255,109,0,0.1);
+  border-color: var(--accent-orange); color: var(--accent-orange);
+}
+.game-btn.reset-q:hover { background: var(--accent-orange); color: var(--bg-dark); }
+.game-btn.next-q {
+  background: rgba(124,77,255,0.1);
+  border-color: var(--accent-purple); color: var(--accent-purple);
+}
+.game-btn.next-q:hover { background: var(--accent-purple); color: white; }
+
+.feedback-banner {
+  display: none; padding: 8px 14px; border-radius: 8px;
+  font-size: 0.8rem; font-weight: 600;
+  animation: fadeIn 0.3s ease;
+}
+.feedback-banner.show { display: flex; align-items: center; gap: 8px; }
+.feedback-banner.correct-fb { background: rgba(0,255,136,0.12); border: 1px solid rgba(0,255,136,0.4); color: var(--accent-green); }
+.feedback-banner.incorrect-fb { background: rgba(255,109,0,0.12); border: 1px solid rgba(255,109,0,0.4); color: var(--accent-orange); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+.q-progress {
+  display: flex; gap: 4px; align-items: center;
+}
+.q-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border-subtle);
+  transition: all 0.3s;
+}
+.q-dot.done { background: var(--accent-green); }
+.q-dot.correct { background: var(--accent-green); }
+.q-dot.incorrect { background: var(--accent-orange); }
+.q-dot.current { background: var(--accent-cyan); box-shadow: 0 0 6px var(--accent-cyan); }
+
+/* Score screen */
+.score-screen {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px; text-align: center; padding: 20px;
+}
+.score-badge {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-gold, gold);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: rgba(255,215,0,0.08);
+  box-shadow: 0 0 40px rgba(255,215,0,0.3);
+}
+.score-badge .score-num {
+  font-family: var(--font-display); font-size: 2.2rem; font-weight: 900;
+  color: gold; line-height: 1;
+}
+.score-badge .score-label {
+  font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;
+}
+.badge-title {
+  font-family: var(--font-display); font-size: 1.1rem;
+  color: var(--accent-green); text-shadow: var(--glow-green);
+}
+.badge-emoji { font-size: 2.5rem; }
+.level-scores {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+}
+.ls-card {
+  background: rgba(0,170,255,0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px; padding: 10px 16px;
+  font-size: 0.8rem; text-align: center;
+}
+.ls-card .ls-num { font-family: var(--font-display); font-size: 1.3rem; color: var(--accent-cyan); }
+.ls-card .ls-label { font-size: 0.68rem; color: var(--text-muted); }
+
+/* Timer */
+.timer-display {
+  font-family: var(--font-mono); font-size: 1rem;
+  color: var(--accent-cyan);
+}
+.timer-display.warning { color: var(--accent-orange); animation: blink 0.8s infinite; }
+@keyframes blink { 50% { opacity: 0.5; } }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 700px) {
+  #sidebar { display: none; }
+  .slide-inner { border-radius: 10px; max-height: 100%; }
+  .info-grid.cols-3, .info-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+  .objectives-grid { grid-template-columns: 1fr; }
+  .flowchart { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+  .classify-grid { grid-template-columns: 1fr; }
+  #topbar .brand { font-size: 0.62rem; }
+}
+
+/* ============================================================
+   INTRO / OUTRO ANIMATIONS
+   ============================================================ */
+.animate-in {
+  opacity: 0; transform: translateY(16px);
+  animation: slide-up 0.5s ease forwards;
+}
+.animate-in:nth-child(1) { animation-delay: 0.05s; }
+.animate-in:nth-child(2) { animation-delay: 0.12s; }
+.animate-in:nth-child(3) { animation-delay: 0.19s; }
+.animate-in:nth-child(4) { animation-delay: 0.26s; }
+.animate-in:nth-child(5) { animation-delay: 0.33s; }
+.animate-in:nth-child(6) { animation-delay: 0.40s; }
+.animate-in:nth-child(7) { animation-delay: 0.47s; }
+.animate-in:nth-child(8) { animation-delay: 0.54s; }
+@keyframes slide-up {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Two-col layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.col-stack { display: flex; flex-direction: column; gap: 10px; }
+
+p.lead {
+  font-size: 0.9rem; color: var(--text-secondary);
+  line-height: 1.7; margin-bottom: 14px;
+}
+
+.highlight-box {
+  background: rgba(0,255,136,0.06);
+  border: 1px solid rgba(0,255,136,0.3);
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 0.82rem; color: var(--text-primary);
+  line-height: 1.6;
+}
+.highlight-box strong { color: var(--accent-green); }
+
+.section-divider {
+  height: 1px; background: var(--border-subtle);
+  margin: 14px 0;
+}
+
+/* Speaker notes */
+#speaker-notes-panel {
+  display: none;
+  position: fixed; bottom: 54px; left: 0; right: 0;
+  background: rgba(5,13,26,0.97);
+  border-top: 1px solid var(--border-subtle);
+  padding: 10px 20px;
+  font-size: 0.78rem; color: var(--text-muted);
+  z-index: 200;
+  max-height: 100px; overflow-y: auto;
+  transition: all 0.3s;
+}
+#speaker-notes-panel.show { display: block; }
+#speaker-notes-panel .notes-label {
+  font-family: var(--font-display); font-size: 0.55rem;
+  color: var(--accent-blue); letter-spacing: 0.2em; margin-bottom: 4px;
+}
+
+/* Menu overlay */
+#menu-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(5,13,26,0.97);
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(10px);
+}
+#menu-overlay.show { display: flex; }
+.menu-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; max-width: 700px; padding: 30px;
+}
+.menu-item {
+  background: rgba(0,170,255,0.08);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px; padding: 16px;
+  cursor: pointer; text-align: center;
+  transition: all 0.3s;
+}
+.menu-item:hover {
+  background: rgba(0,170,255,0.18);
+  border-color: var(--accent-cyan);
+  transform: translateY(-3px);
+  box-shadow: var(--glow-cyan);
+}
+.menu-item .mi-icon { font-size: 1.8rem; margin-bottom: 6px; }
+.menu-item .mi-num {
+  font-family: var(--font-mono); font-size: 0.6rem;
+  color: var(--accent-blue); margin-bottom: 4px;
+}
+.menu-item .mi-name {
+  font-size: 0.75rem; color: var(--text-secondary); line-height: 1.3;
+}
+.menu-close {
+  position: absolute; top: 20px; right: 20px;
+  font-size: 1.5rem; cursor: pointer; color: var(--text-muted);
+  transition: color 0.2s;
+}
+.menu-close:hover { color: var(--accent-orange); }
+#menu-overlay h2 {
+  position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-display); font-size: 1rem;
+  color: var(--accent-cyan); letter-spacing: 0.1em;
+}
+
+/* Hint tooltip */
+#hint-panel {
+  display: none;
+  position: fixed; bottom: 60px; right: 20px; z-index: 300;
+  background: rgba(10,22,40,0.97);
+  border: 1px solid var(--accent-green);
+  border-radius: 10px; padding: 12px 16px;
+  max-width: 260px; font-size: 0.78rem;
+  color: var(--text-secondary); line-height: 1.5;
+  box-shadow: var(--glow-green);
+  animation: fadeIn 0.3s ease;
+}
+#hint-panel.show { display: block; }
+#hint-panel .hint-title {
+  font-family: var(--font-display); font-size: 0.6rem;
+  color: var(--accent-green); letter-spacing: 0.15em; margin-bottom: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- Particle canvas background -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Menu Overlay -->
+<div id="menu-overlay">
+  <h2>⚡ SLIDE NAVIGATOR</h2>
+  <span class="menu-close" onclick="closeMenu()">✕</span>
+  <div class="menu-grid" id="menu-grid">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<!-- Hint panel -->
+<div id="hint-panel">
+  <div class="hint-title">💡 HINT</div>
+  <div id="hint-text"></div>
+</div>
+
+<!-- Speaker notes -->
+<div id="speaker-notes-panel">
+  <div class="notes-label">SPEAKER NOTES</div>
+  <div id="notes-text"></div>
+</div>
+
+<!-- App shell -->
+<div id="app">
+  <!-- Top navigation -->
+  <div id="topbar">
+    <div class="brand">⚗️ STEM Lab Presentation</div>
+    <div class="nav-controls">
+      <button class="nav-btn" onclick="toggleMenu()">☰ Menu</button>
+      <span id="slide-counter">1 / 19</span>
+      <button class="nav-btn" onclick="toggleSidebar()">◫ Sidebar</button>
+      <button class="nav-btn" onclick="toggleNotes()">📝 Notes</button>
+      <button class="nav-btn" onclick="toggleHint()">💡 Hint</button>
+      <button class="nav-btn" onclick="toggleFullscreen()">⛶ Full</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progress-bar-container">
+    <div id="progress-bar" style="width:5.26%"></div>
+  </div>
+
+  <!-- Main -->
+  <div id="main">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="sidebar-section-label">Slides</div>
+      <div id="sidebar-thumbs"></div>
+    </div>
+
+    <!-- Slide viewport -->
+    <div id="slide-viewport">
+      <!-- Slides injected by JS -->
+    </div>
+  </div>
+
+  <!-- Bottom controls -->
+  <div id="bottom-controls">
+    <button class="ctrl-btn" id="btn-prev" onclick="prevSlide()" title="Previous">◀</button>
+    <button class="ctrl-btn primary" onclick="goToSlide(0)">⌂ Start</button>
+    <button class="ctrl-btn primary" onclick="goToGame()">🎮 Game</button>
+    <button class="ctrl-btn" id="btn-next" onclick="nextSlide()" title="Next">▶</button>
+  </div>
+</div>
+
+<script id="stemlabteacheredit">
+// =====================================================================
+// TEACHER EDITABLE CONTENT AREA
+// Edit this section to customize the presentation.
+// =====================================================================
+
+const CONFIG = {
+  // Presentation settings
+  presenter: "Your Name Here",
+  institution: "Department of Science Education",
+  date: "2025",
+  
+  // Colors (CSS variable overrides)
+  accentPrimary: "#00aaff",
+  accentSecondary: "#00ff88",
+
+  // Game settings
+  gameTimerSeconds: 120,    // Total timer per level (seconds)
+  pointsPerCorrect: 20,     // Points for each correct answer
+  speedBonusMax: 50,        // Maximum bonus points for speed
+  hintPenalty: 5,           // Points deducted for using hint
+
+  // Badges
+  badges: {
+    gold: { name: "Master Scientist", emoji: "🏆", minScore: 250 },
+    silver: { name: "Lab Innovator", emoji: "🥈", minScore: 150 },
+    bronze: { name: "STEM Explorer", emoji: "🥉", minScore: 50 },
+  },
+
+  // Slide speaker notes (indexed by slide number 0-based)
+  speakerNotes: [
+    "Welcome the class. Mention the session goals and interactive activities ahead.",
+    "Walk through each objective. Encourage students to reflect on prior knowledge.",
+    "Explain how STEM creates interdisciplinary connections. Use real-world examples.",
+    "Discuss hands-on activities your school has done. Relate to student experience.",
+    "Emphasize critical thinking as a 21st-century skill. Use pair-share.",
+    "Have students hover over each card. Ask: which STEM area interests you most?",
+    "Discuss how each approach differs. Show a short project example if available.",
+    "Mention virtual lab tools like PhET, Labster. Demo if projector is available.",
+    "Walk through the engineering design cycle with a real design challenge.",
+    "Show a real data set. Ask students to identify patterns.",
+    "Introduce the game. Explain drag-and-drop controls.",
+    "Level 1: Vocabulary Match — 5 questions, ~2 min.",
+    "Level 2: Process Ordering — 5 questions, sequence the steps.",
+    "Level 3: Classification — hardest level, bonus speed points.",
+    "Review final scores. Award badges publicly.",
+    "Open discussion on what STEM integration looks like in their school.",
+    "Emphasize future careers. Invite questions.",
+    "Share online resources for further study.",
+    "Closing: encourage students to design their own STEM activity.",
+  ],
+
+  // Slide hints
+  hints: [
+    "STEM stands for Science, Technology, Engineering, and Mathematics.",
+    "Each objective will be covered in the upcoming slides.",
+    "Think about how math and science connect in a single experiment.",
+    "Inquiry-based learning starts with a question — what do students wonder about?",
+    "Problem-solving is the foundation of all STEM disciplines.",
+    "Hover over each STEM card to reveal more details.",
+    "Each teaching approach emphasizes student agency and real-world problems.",
+    "Virtual labs allow safe experimentation with complex scenarios.",
+    "The engineering design process is iterative — failure leads to improvement.",
+    "Data analysis connects mathematics to real scientific results.",
+    "Read each word carefully before dragging. Think about meanings.",
+    "Match each step to the correct position in the scientific process.",
+    "Classify by thinking: does this need coding? Math formulas? Scientific inquiry?",
+    "Level 3 combines all three prior levels — trust your STEM knowledge!",
+    "Your final badge depends on your total score across all levels.",
+    "Think about how integrated lessons save time and deepen understanding.",
+    "Your career opportunities multiply with STEM skills.",
+    "APA citations include author, year, title, source — check formatting carefully.",
+    "Consider: how would you redesign today's lesson if you were the teacher?",
+  ],
+};
+
+// =====================================================================
+// LEVEL 1 — STEM VOCABULARY MATCH
+// Format: { term, definition }
+// =====================================================================
+const LEVEL1_QUESTIONS = [
+  {
+    term: "Inquiry",
+    definition: "A process of asking questions and investigating to gain understanding through observation and evidence."
+  },
+  {
+    term: "Hypothesis",
+    definition: "A testable prediction or explanation made before conducting an experiment."
+  },
+  {
+    term: "Experiment",
+    definition: "A systematic procedure carried out to test a hypothesis under controlled conditions."
+  },
+  {
+    term: "Engineering",
+    definition: "The application of science and mathematics to design and build structures, machines, or systems."
+  },
+  {
+    term: "Data Analysis",
+    definition: "The process of inspecting, cleaning, and modeling data to discover useful information and conclusions."
+  },
+];
+
+// =====================================================================
+// LEVEL 2 — LABORATORY PROCESS ORDERING
+// Each item: { steps (array, in correct order) }
+// =====================================================================
+const LEVEL2_QUESTIONS = [
+  {
+    instruction: "Arrange the steps of the Scientific Method in correct order:",
+    steps: [
+      "Ask a Question",
+      "Research & Background Study",
+      "Form a Hypothesis",
+      "Design and Conduct Experiment",
+      "Analyze Data & Draw Conclusion",
+    ]
+  },
+  {
+    instruction: "Order the steps of a proper Laboratory Safety Protocol:",
+    steps: [
+      "Review safety data sheets (SDS)",
+      "Wear appropriate PPE",
+      "Prepare and organize equipment",
+      "Conduct experiment under supervision",
+      "Dispose of materials properly",
+    ]
+  },
+  {
+    instruction: "Sequence the steps of the Engineering Design Process:",
+    steps: [
+      "Define the Problem",
+      "Research and Brainstorm Ideas",
+      "Select the Best Solution",
+      "Build a Prototype",
+      "Test, Evaluate, and Improve",
+    ]
+  },
+  {
+    instruction: "Arrange the steps of Data Collection and Analysis:",
+    steps: [
+      "Identify variables to measure",
+      "Select appropriate measurement tools",
+      "Record observations systematically",
+      "Organize data in tables or charts",
+      "Interpret patterns and draw conclusions",
+    ]
+  },
+  {
+    instruction: "Order the steps of a proper Experimental Write-up:",
+    steps: [
+      "Write the title and objective",
+      "State materials and procedure",
+      "Record raw data and observations",
+      "Analyze data with calculations",
+      "Write conclusion and references",
+    ]
+  },
+];
+
+// =====================================================================
+// LEVEL 3 — STEM CLASSIFICATION CHALLENGE
+// Each item: { items[], categories: {S:[], T:[], E:[], M:[]} }
+// =====================================================================
+const LEVEL3_QUESTIONS = [
+  {
+    instruction: "Classify each activity under the correct STEM category:",
+    items: ["Measuring plant growth", "Coding a sensor", "Building a bridge model", "Calculating area"],
+    answers: {
+      S: ["Measuring plant growth"],
+      T: ["Coding a sensor"],
+      E: ["Building a bridge model"],
+      M: ["Calculating area"],
+    }
+  },
+  {
+    instruction: "Sort these laboratory tools by STEM domain:",
+    items: ["Microscope", "3D Printer", "Circuit board", "Protractor"],
+    answers: {
+      S: ["Microscope"],
+      T: ["3D Printer"],
+      E: ["Circuit board"],
+      M: ["Protractor"],
+    }
+  },
+  {
+    instruction: "Classify these STEM activities in a school project:",
+    items: ["Observing chemical reactions", "Using spreadsheet software", "Designing water filter", "Computing percentages"],
+    answers: {
+      S: ["Observing chemical reactions"],
+      T: ["Using spreadsheet software"],
+      E: ["Designing water filter"],
+      M: ["Computing percentages"],
+    }
+  },
+  {
+    instruction: "Assign each concept to its STEM field:",
+    items: ["Ecosystem analysis", "Robotics programming", "Structural load testing", "Statistical modeling"],
+    answers: {
+      S: ["Ecosystem analysis"],
+      T: ["Robotics programming"],
+      E: ["Structural load testing"],
+      M: ["Statistical modeling"],
+    }
+  },
+  {
+    instruction: "Classify these lab investigation steps by STEM area:",
+    items: ["Recording pH levels", "Using digital sensors", "Building a ramp prototype", "Graphing results"],
+    answers: {
+      S: ["Recording pH levels"],
+      T: ["Using digital sensors"],
+      E: ["Building a ramp prototype"],
+      M: ["Graphing results"],
+    }
+  },
+];
+
+// =====================================================================
+// SLIDE CONTENT DATA
+// Modify slide titles and tags here.
+// =====================================================================
+const SLIDES_META = [
+  { title: "Title Slide", tag: "INTRO", icon: "🏠" },
+  { title: "Learning Objectives", tag: "OVERVIEW", icon: "🎯" },
+  { title: "Introduction to STEM", tag: "FOUNDATION", icon: "🔬" },
+  { title: "Laboratory Teaching", tag: "PEDAGOGY", icon: "⚗️" },
+  { title: "Importance of STEM Integration", tag: "WHY STEM", icon: "💡" },
+  { title: "STEM Components", tag: "COMPONENTS", icon: "🧩" },
+  { title: "STEM Teaching Approaches", tag: "APPROACHES", icon: "📚" },
+  { title: "Technology in Lab Teaching", tag: "TECHNOLOGY", icon: "💻" },
+  { title: "Engineering Design Process", tag: "ENGINEERING", icon: "🛠️" },
+  { title: "Mathematics Integration", tag: "MATHEMATICS", icon: "📊" },
+  { title: "🎮 Puzzle Game — Intro", tag: "ACTIVITY", icon: "🎮" },
+  { title: "Game — Level 1: Vocabulary", tag: "LEVEL 1", icon: "🟦" },
+  { title: "Game — Level 2: Ordering", tag: "LEVEL 2", icon: "🟩" },
+  { title: "Game — Level 3: Classification", tag: "LEVEL 3", icon: "🟨" },
+  { title: "Game — Final Score", tag: "RESULTS", icon: "🏆" },
+  { title: "Integration in Practice", tag: "APPLICATION", icon: "🌐" },
+  { title: "Future Directions", tag: "FUTURE", icon: "🚀" },
+  { title: "Online References", tag: "REFERENCES", icon: "🌐" },
+  { title: "Book References", tag: "REFERENCES", icon: "📖" },
+];
+
+// =====================================================================
+// END TEACHER EDITABLE CONTENT AREA
+// =====================================================================
+</script>
+
+<script>
+// =====================================================================
+// PRESENTATION ENGINE
+// =====================================================================
+
+let currentSlide = 0;
+const TOTAL_SLIDES = SLIDES_META.length;
+let sidebarOpen = true;
+let notesOpen = false;
+let hintOpen = false;
+
+// =====================================================================
+// PARTICLE BACKGROUND
+// =====================================================================
+(function initParticles() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+  const PARTICLES = [];
+  const N = Math.min(60, Math.floor(W * H / 14000));
+
+  const COLORS = ['#00aaff','#00e5ff','#00ff88','#7c4dff'];
+
+  for (let i = 0; i < N; i++) {
+    PARTICLES.push({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 2 + 0.5,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: Math.random() * 0.5 + 0.1,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    PARTICLES.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+    // Draw connections
+    for (let i = 0; i < PARTICLES.length; i++) {
+      for (let j = i + 1; j < PARTICLES.length; j++) {
+        const dx = PARTICLES[i].x - PARTICLES[j].x;
+        const dy = PARTICLES[i].y - PARTICLES[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 100) {
+          ctx.beginPath();
+          ctx.moveTo(PARTICLES[i].x, PARTICLES[i].y);
+          ctx.lineTo(PARTICLES[j].x, PARTICLES[j].y);
+          ctx.strokeStyle = '#00aaff';
+          ctx.globalAlpha = (1 - d/100) * 0.08;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+})();
+
+// =====================================================================
+// BUILD SLIDES HTML
+// =====================================================================
+function buildSlides() {
+  const vp = document.getElementById('slide-viewport');
+  const templates = [
+    buildSlide0, buildSlide1, buildSlide2, buildSlide3, buildSlide4,
+    buildSlide5, buildSlide6, buildSlide7, buildSlide8, buildSlide9,
+    buildSlide10, buildSlide11, buildSlide12, buildSlide13, buildSlide14,
+    buildSlide15, buildSlide16, buildSlide17, buildSlide18
+  ];
+  templates.forEach((fn, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide' + (i === 0 ? ' active' : '');
+    div.id = 'slide-' + i;
+    div.innerHTML = fn();
+    vp.appendChild(div);
+  });
+}
+
+function slideShell(idx, inner) {
+  const m = SLIDES_META[idx];
+  return `<div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-tag">${m.tag}</span>
+      <span class="slide-title">${m.icon} ${m.title}</span>
+    </div>
+    <div class="slide-body">${inner}</div>
+  </div>`;
+}
+
+function card(icon, title, body, colorClass='') {
+  return `<div class="info-card ${colorClass} animate-in">
+    <div class="card-icon">${icon}</div>
+    <div class="card-title">${title}</div>
+    <div class="card-body">${body}</div>
+  </div>`;
+}
+
+function listItem(bullet, html) {
+  return `<li class="animate-in"><span class="bullet">${bullet}</span><div>${html}</div></li>`;
+}
+
+// --- SLIDE 0 — TITLE ---
+function buildSlide0() {
+  return `<div class="slide-inner" style="background:rgba(5,13,26,0.92);">
+    <div class="slide-body title-slide">
+      <div class="stem-logo-ring animate-in">
+        <span class="stem-letters">STEM</span>
+      </div>
+      <h1 class="main-title animate-in">
+        <span>STEM</span> Integration in<br>Laboratory Teaching
+      </h1>
+      <p class="subtitle-text animate-in">An Interactive Educational Presentation</p>
+      <div class="presenter-block animate-in">
+        <div class="presenter-name">📋 ${CONFIG.presenter}</div>
+        <div class="institution">🏫 ${CONFIG.institution} &nbsp;|&nbsp; ${CONFIG.date}</div>
+      </div>
+      <div class="stem-badge-row animate-in">
+        <span class="stem-badge badge-s">🔬 Science</span>
+        <span class="stem-badge badge-t">💻 Technology</span>
+        <span class="stem-badge badge-e">⚙️ Engineering</span>
+        <span class="stem-badge badge-m">📐 Mathematics</span>
+      </div>
+      <p class="animate-in" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;">
+        Use ▶ to navigate · 🎮 Play the embedded puzzle game · 💡 Hints available
+      </p>
+    </div>
+  </div>`;
+}
+
+// --- SLIDE 1 — OBJECTIVES ---
+function buildSlide1() {
+  const objs = [
+    ["01", "<strong>Define</strong> STEM integration and its role in 21st-century education."],
+    ["02", "<strong>Explain</strong> laboratory teaching strategies and inquiry-based learning approaches."],
+    ["03", "<strong>Identify</strong> STEM-based laboratory activities across multiple disciplines."],
+    ["04", "<strong>Design</strong> integrated STEM learning experiences for diverse learners."],
+    ["05", "<strong>Apply</strong> the engineering design process in science laboratory settings."],
+    ["06", "<strong>Evaluate</strong> technology tools that enhance laboratory teaching effectiveness."],
+  ];
+  return slideShell(1, `
+    <p class="lead animate-in">By the end of this session, learners will be able to:</p>
+    <div class="objectives-grid">
+      ${objs.map(([n, t]) => `<div class="obj-item animate-in">
+        <div class="obj-num">${n}</div>
+        <div class="obj-text">${t}</div>
+      </div>`).join('')}
+    </div>
+  `);
+}
+
+// --- SLIDE 2 — INTRO TO STEM ---
+function buildSlide2() {
+  return slideShell(2, `
+    <p class="lead animate-in">
+      <strong style="color:var(--accent-cyan)">STEM Education</strong> is an interdisciplinary approach that integrates 
+      Science, Technology, Engineering, and Mathematics into a cohesive learning framework 
+      connected to real-world applications.
+    </p>
+    <div class="info-grid cols-2">
+      ${card('🔗','Interdisciplinary Learning','STEM breaks silos between subjects, allowing students to apply multiple disciplines simultaneously to solve authentic problems.','card-blue animate-in')}
+      ${card('🌍','21st-Century Relevance','STEM prepares students for careers in a technology-driven, globalized economy where multi-disciplinary skills are essential.','card-green animate-in')}
+      ${card('🧠','Critical & Creative Thinking','Students develop higher-order thinking, innovation, and adaptability through hands-on, open-ended STEM challenges.','card-cyan animate-in')}
+      ${card('📡','Digital Literacy','Technology integration in STEM develops coding, data literacy, and digital communication skills critical for modern citizens.','card-purple animate-in')}
+    </div>
+    <div class="highlight-box animate-in" style="margin-top:12px;">
+      <strong>UNESCO (2021)</strong> emphasizes STEM education as a strategic priority for achieving Sustainable Development Goals, particularly SDG 4 (Quality Education) and SDG 9 (Innovation).
+    </div>
+  `);
+}
+
+// --- SLIDE 3 — LAB TEACHING ---
+function buildSlide3() {
+  return slideShell(3, `
+    <div class="two-col">
+      <div class="col-stack">
+        <p class="lead animate-in">Laboratory teaching provides a <strong style="color:var(--accent-cyan)">hands-on environment</strong> where students engage in direct observation, experimentation, and discovery.</p>
+        <ul class="stem-list">
+          ${listItem('🔍','<strong>Inquiry-Based Learning</strong> — Students ask questions, form hypotheses, and test them through guided experiments.')}
+          ${listItem('🧪','<strong>Hands-On Experimentation</strong> — Direct manipulation of materials deepens conceptual understanding beyond textbook learning.')}
+          ${listItem('👤','<strong>Student-Centered Learning</strong> — Learners take ownership of their scientific process and conclusions.')}
+          ${listItem('🤝','<strong>Collaborative Discovery</strong> — Lab partnerships build communication and teamwork skills.')}
+        </ul>
+      </div>
+      <div class="col-stack">
+        ${card('🏗️','Constructivist Framework','Laboratory teaching is grounded in constructivism — students build new knowledge by connecting it to prior experience through active engagement.','card-blue animate-in')}
+        ${card('📋','Safety & Protocol','A well-managed lab teaches responsibility, scientific rigor, and procedural discipline alongside content knowledge.','card-teal animate-in')}
+        ${card('📈','Assessment Integration','Lab work provides authentic assessment opportunities through lab reports, data analysis, and peer review.','card-green animate-in')}
+      </div>
+    </div>
+  `);
+}
+
+// --- SLIDE 4 — IMPORTANCE ---
+function buildSlide4() {
+  const items = [
+    ['💡','Critical Thinking','Students analyze evidence, evaluate claims, and construct logical arguments — core scientific reasoning skills.','card-cyan'],
+    ['🤝','Collaboration','Teamwork in STEM labs mirrors professional work environments and builds interpersonal communication skills.','card-blue'],
+    ['🛠️','Problem Solving','STEM integration presents real-world challenges that require multi-step, creative solutions.','card-green'],
+    ['🚀','Innovation','Students learn to prototype, fail, iterate, and improve — cultivating a growth mindset and entrepreneurial spirit.','card-purple'],
+    ['🌐','Global Awareness','STEM connects local experiments to global challenges like climate change, health, and sustainable energy.','card-teal'],
+    ['📊','Data Literacy','Students gain the ability to collect, interpret, and communicate quantitative information across disciplines.','card-orange'],
+  ];
+  return slideShell(4, `
+    <p class="lead animate-in">Integrating STEM in laboratory education develops competencies essential for life, work, and citizenship in the 21st century:</p>
+    <div class="info-grid cols-3">
+      ${items.map(([i,t,b,c]) => card(i,t,b,c)).join('')}
+    </div>
+  `);
+}
+
+// --- SLIDE 5 — STEM COMPONENTS ---
+function buildSlide5() {
+  return slideShell(5, `
+    <p class="lead animate-in">Hover over each component to explore its role in laboratory education:</p>
+    <div class="info-grid cols-4">
+      <div class="stem-comp-card scomp-s animate-in">
+        <div class="comp-icon">🔬</div>
+        <div class="comp-letter">S</div>
+        <div class="comp-word">Science</div>
+        <div class="comp-detail">Biology, Chemistry, Physics, Earth Science. The foundation of inquiry, observation, and evidence-based reasoning in the lab.</div>
+      </div>
+      <div class="stem-comp-card scomp-t animate-in">
+        <div class="comp-icon">💻</div>
+        <div class="comp-letter">T</div>
+        <div class="comp-word">Technology</div>
+        <div class="comp-detail">Digital tools, sensors, simulations, coding, and virtual labs that extend and enhance traditional laboratory experiences.</div>
+      </div>
+      <div class="stem-comp-card scomp-e animate-in">
+        <div class="comp-icon">⚙️</div>
+        <div class="comp-letter">E</div>
+        <div class="comp-word">Engineering</div>
+        <div class="comp-detail">Design thinking, prototyping, and the iterative engineering design process applied to real-world laboratory challenges.</div>
+      </div>
+      <div class="stem-comp-card scomp-m animate-in">
+        <div class="comp-icon">📐</div>
+        <div class="comp-letter">M</div>
+        <div class="comp-word">Mathematics</div>
+        <div class="comp-detail">Measurement, computation, graphing, statistics, and data analysis that give scientific meaning to laboratory observations.</div>
+      </div>
+    </div>
+    <div class="highlight-box animate-in" style="margin-top:14px;">
+      <strong>Key Insight:</strong> In integrated STEM laboratory experiences, all four components are active simultaneously — not taught as isolated subjects.
+    </div>
+  `);
+}
+
+// --- SLIDE 6 — TEACHING APPROACHES ---
+function buildSlide6() {
+  const approaches = [
+    ['🔍','Inquiry-Based Learning (IBL)','Students pose questions, collect evidence, and construct explanations. The teacher acts as a facilitator rather than information provider.','card-blue'],
+    ['📁','Project-Based Learning (PBL)','Students work on extended, real-world projects that require the application of multiple STEM disciplines over a sustained period.','card-green'],
+    ['🧩','Problem-Based Learning','Students are presented with complex, open-ended problems that require research, collaboration, and creative solutions.','card-purple'],
+    ['✏️','Design Thinking','A human-centered innovation framework: Empathize → Define → Ideate → Prototype → Test. Drives creative engineering solutions.','card-cyan'],
+  ];
+  return slideShell(6, `
+    <p class="lead animate-in">Effective STEM laboratory teaching draws from multiple pedagogical frameworks:</p>
+    <div class="info-grid cols-2">
+      ${approaches.map(([i,t,b,c]) => card(i,t,b,c)).join('')}
+    </div>
+    <div class="section-divider animate-in"></div>
+    <div class="highlight-box animate-in">
+      <strong>Research Finding:</strong> Krajcik & Shin (2014) found that project-based science consistently outperforms traditional instruction on both content knowledge and application skills.
+    </div>
+  `);
+}
+
+// --- SLIDE 7 — TECHNOLOGY ---
+function buildSlide7() {
+  const techs = [
+    ['🖥️','Simulations & Virtual Labs','PhET Interactive Simulations, Labster, and similar platforms allow students to explore experiments safely and repeatedly — ideal for resource-limited settings.','card-cyan'],
+    ['📡','Sensors & Data Loggers','Vernier and Pasco sensors interface with computers to collect real-time data in physics, chemistry, and biology labs — bridging physical and digital learning.','card-blue'],
+    ['🤖','Robotics & Coding','Arduino, Raspberry Pi, and robotics kits bring engineering and coding into science contexts, creating authentic STEM integration opportunities.','card-green'],
+    ['📊','Data Visualization Tools','Spreadsheets, Desmos, and GeoGebra transform raw laboratory data into meaningful graphs, enabling mathematical analysis of scientific results.','card-purple'],
+  ];
+  return slideShell(7, `
+    <p class="lead animate-in">Technology expands what is possible in the laboratory, enabling richer investigation and deeper data analysis:</p>
+    <div class="info-grid cols-2">
+      ${techs.map(([i,t,b,c]) => card(i,t,b,c)).join('')}
+    </div>
+    <div class="highlight-box animate-in" style="margin-top:10px;">
+      <strong>DepEd Integration:</strong> The Philippine K–12 STEM track mandates the use of technology-assisted inquiry in specialized science laboratory courses.
+    </div>
+  `);
+}
+
+// --- SLIDE 8 — ENGINEERING DESIGN ---
+function buildSlide8() {
+  const steps = [
+    ['ASK','Define', 'Identify the problem & constraints'],
+    ['IMAGINE','Brainstorm','Generate multiple possible solutions'],
+    ['PLAN','Design','Select & detail the best solution'],
+    ['CREATE','Build','Construct a working prototype'],
+    ['IMPROVE','Evaluate','Test, analyze, and iterate'],
+  ];
+  return slideShell(8, `
+    <p class="lead animate-in">The Engineering Design Process is cyclical and iterative — students continuously refine their solutions:</p>
+    <div class="flowchart animate-in">
+      ${steps.map(([num, label, sub], i) => `
+        <div class="flow-step">
+          <div class="flow-box">
+            <div class="flow-num">${i+1}</div>
+            <div class="flow-label">${num}</div>
+            <div class="flow-sub">${label}</div>
+          </div>
+        </div>
+        ${i < steps.length - 1 ? '<div class="flow-arrow">→</div>' : ''}
+      `).join('')}
+    </div>
+    <div class="info-grid cols-3 animate-in" style="margin-top:14px;">
+      ${card('🔄','Iterative Process','Engineers rarely succeed on the first attempt. The design cycle encourages productive failure and continuous improvement.','card-blue')}
+      ${card('📐','Constraints & Criteria','Students learn to balance design requirements (what it must do) against constraints (time, materials, cost).','card-green')}
+      ${card('🌍','Real-World Context','Authentic engineering challenges — like designing a water filter or bridge — give purpose and meaning to laboratory work.','card-teal')}
+    </div>
+  `);
+}
+
+// --- SLIDE 9 — MATHEMATICS ---
+function buildSlide9() {
+  return slideShell(9, `
+    <div class="two-col">
+      <div class="col-stack">
+        <p class="lead animate-in">Mathematics provides the <strong style="color:var(--accent-cyan)">language of science</strong> — it allows students to quantify, model, and communicate laboratory findings with precision.</p>
+        <ul class="stem-list">
+          ${listItem('📏','<strong>Measurement & Units</strong> — Accurate use of SI units, significant figures, and measurement uncertainty.')}
+          ${listItem('📉','<strong>Graphing & Data Representation</strong> — Line graphs, scatter plots, and bar charts reveal patterns in experimental data.')}
+          ${listItem('🔢','<strong>Statistical Analysis</strong> — Mean, median, standard deviation, and percent error evaluate data reliability.')}
+          ${listItem('🧮','<strong>Mathematical Modeling</strong> — Equations and formulas predict laboratory outcomes and test theories.')}
+        </ul>
+      </div>
+      <div class="col-stack">
+        ${card('📊','Integrated Data Analysis','When students measure, calculate, and graph in a single lab session, they experience mathematics as a living, purposeful tool — not an isolated drill.','card-purple animate-in')}
+        ${card('🔗','Cross-Curricular Connection','A chemistry lab calculating molar mass, a physics experiment graphing velocity, and a biology study analyzing population data all require authentic mathematics application.','card-blue animate-in')}
+      </div>
+    </div>
+  `);
+}
+
+// --- SLIDE 10 — GAME INTRO ---
+function buildSlide10() {
+  return slideShell(10, `
+    <div style="text-align:center; padding: 16px 0;">
+      <div style="font-size:3rem; margin-bottom:10px;" class="animate-in">🎮</div>
+      <h2 class="animate-in" style="font-family:var(--font-display);font-size:1.5rem;color:var(--accent-cyan);text-shadow:var(--glow-cyan);margin-bottom:8px;">STEM Laboratory Puzzle Challenge</h2>
+      <p class="animate-in" style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:20px;max-width:500px;margin-left:auto;margin-right:auto;">
+        Test your STEM knowledge with 3 progressive levels of drag-and-drop puzzles. Earn points, beat the timer, and unlock achievement badges!
+      </p>
+      <div class="info-grid cols-3 animate-in" style="max-width:600px;margin:0 auto 16px;">
+        <div class="info-card card-blue" style="text-align:center;">
+          <div class="card-icon">🟦</div>
+          <div class="card-title">Level 1</div>
+          <div class="card-body">Vocabulary Match — Drag STEM terms to their definitions</div>
+        </div>
+        <div class="info-card card-green" style="text-align:center;">
+          <div class="card-icon">🟩</div>
+          <div class="card-title">Level 2</div>
+          <div class="card-body">Process Ordering — Arrange lab steps in correct sequence</div>
+        </div>
+        <div class="info-card card-orange" style="text-align:center;">
+          <div class="card-icon">🟨</div>
+          <div class="card-title">Level 3</div>
+          <div class="card-body">Classification — Sort activities by STEM category</div>
+        </div>
+      </div>
+      <button class="ctrl-btn primary animate-in" onclick="goToSlide(11); initGame();" style="font-size:1rem;padding:12px 32px;height:auto;">
+        🚀 START GAME
+      </button>
+    </div>
+  `);
+}
+
+// --- SLIDE 11 — GAME LEVEL 1 ---
+function buildSlide11() {
+  return `<div class="slide-inner" style="overflow:hidden;">
+    <div id="game-container" id="game-l1">
+      <div id="game-header">
+        <div class="game-title-bar">🟦 LEVEL 1 — STEM VOCABULARY MATCH</div>
+        <div class="game-stats">
+          <div class="stat-chip">Score: <span id="g-score">0</span></div>
+          <div class="stat-chip">Q: <span id="g-qnum">1</span>/5</div>
+          <div class="stat-chip timer-display" id="g-timer">⏱ 2:00</div>
+          <div class="q-progress" id="g-dots"></div>
+        </div>
+      </div>
+      <div id="game-progress-bar"><div id="game-progress-fill" style="width:0%"></div></div>
+      <div id="game-body">
+        <div id="game-question-area"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// --- SLIDE 12 — GAME LEVEL 2 ---
+function buildSlide12() {
+  return `<div class="slide-inner" style="overflow:hidden;">
+    <div id="game-container-l2">
+      <div id="game-header" style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(0,0,0,0.4);border-bottom:1px solid var(--border-subtle);">
+        <div class="game-title-bar">🟩 LEVEL 2 — LABORATORY PROCESS ORDERING</div>
+        <div class="game-stats">
+          <div class="stat-chip">Score: <span id="g2-score">0</span></div>
+          <div class="stat-chip">Q: <span id="g2-qnum">1</span>/5</div>
+          <div class="stat-chip timer-display" id="g2-timer">⏱ 2:00</div>
+          <div class="q-progress" id="g2-dots"></div>
+        </div>
+      </div>
+      <div style="height:4px;background:rgba(0,170,255,0.1);"><div id="game2-progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-green));transition:width 0.4s;"></div></div>
+      <div id="game2-body" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;height:calc(100% - 68px);">
+        <div id="game2-question-area"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// --- SLIDE 13 — GAME LEVEL 3 ---
+function buildSlide13() {
+  return `<div class="slide-inner" style="overflow:hidden;">
+    <div id="game-container-l3" style="display:flex;flex-direction:column;height:100%;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(0,0,0,0.4);border-bottom:1px solid var(--border-subtle);flex-shrink:0;">
+        <div class="game-title-bar">🟨 LEVEL 3 — STEM CLASSIFICATION CHALLENGE</div>
+        <div class="game-stats">
+          <div class="stat-chip">Score: <span id="g3-score">0</span></div>
+          <div class="stat-chip">Q: <span id="g3-qnum">1</span>/5</div>
+          <div class="stat-chip timer-display" id="g3-timer">⏱ 2:00</div>
+          <div class="q-progress" id="g3-dots"></div>
+        </div>
+      </div>
+      <div style="height:4px;background:rgba(0,170,255,0.1);"><div id="game3-progress-fill" style="width:0%;height:100%;background:linear-gradient(90deg,var(--accent-orange),var(--accent-purple));transition:width 0.4s;"></div></div>
+      <div id="game3-body" style="flex:1;overflow-y:auto;padding:16px 20px;">
+        <div id="game3-question-area"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// --- SLIDE 14 — GAME SCORE ---
+function buildSlide14() {
+  return `<div class="slide-inner">
+    <div class="slide-header">
+      <span class="slide-tag">RESULTS</span>
+      <span class="slide-title">🏆 Final Score</span>
+    </div>
+    <div class="slide-body">
+      <div class="score-screen" id="final-score-screen">
+        <div class="badge-emoji" id="final-emoji">🏆</div>
+        <div class="score-badge">
+          <div class="score-num" id="final-score-num">0</div>
+          <div class="score-label">TOTAL POINTS</div>
+        </div>
+        <div class="badge-title" id="final-badge-title">STEM Explorer</div>
+        <div class="level-scores" id="level-scores-display"></div>
+        <div style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-top:6px;">
+          Accuracy: <span id="final-accuracy" style="color:var(--accent-cyan)">—</span> &nbsp;|&nbsp;
+          Best Streak: <span id="final-streak" style="color:var(--accent-green)">—</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px;">
+          <button class="game-btn submit" onclick="restartGame()">🔄 Play Again</button>
+          <button class="game-btn check" onclick="goToSlide(15)">Continue ▶</button>
+        </div>
+        <p style="font-size:0.7rem;color:var(--text-muted);margin-top:8px;">Score saved locally · <span id="saved-indicator" style="color:var(--accent-green)"></span></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+// --- SLIDE 15 — INTEGRATION IN PRACTICE ---
+function buildSlide15() {
+  return slideShell(15, `
+    <p class="lead animate-in">
+      STEM integration in laboratory teaching is not theoretical — here's what it looks like in action across real instructional scenarios:
+    </p>
+    <div class="info-grid cols-2">
+      ${card('🌱','Biology + Math: Growth Analysis','Students grow plants under varying light conditions, measure daily growth, and graph their results using scatter plots and trend lines. Biology inquiry meets mathematical analysis.','card-green animate-in')}
+      ${card('⚡','Physics + Technology: Motion Sensing','Motion sensors and graphing software transform kinematic experiments — students instantly see velocity-time graphs as they push a cart, connecting physics and data technology.','card-blue animate-in')}
+      ${card('💧','Chemistry + Engineering: Water Filter Design','Students design, build, and test water filtration systems using engineering design thinking, then apply chemistry to analyze the purity of filtered water.','card-cyan animate-in')}
+      ${card('🌡️','Earth Science + Coding: Climate Data','Students download real NASA temperature datasets, write simple Python scripts to analyze trends, and present their findings — integrating all four STEM domains.','card-purple animate-in')}
+    </div>
+    <div class="highlight-box animate-in" style="margin-top:12px;">
+      <strong>Best Practice:</strong> Effective STEM lab lessons use an <em>authentic driving question</em> that motivates scientific inquiry and requires tools from multiple disciplines to answer.
+    </div>
+  `);
+}
+
+// --- SLIDE 16 — FUTURE DIRECTIONS ---
+function buildSlide16() {
+  return slideShell(16, `
+    <p class="lead animate-in">The future of STEM laboratory teaching is being shaped by emerging technologies and pedagogical innovations:</p>
+    <div class="info-grid cols-3">
+      ${card('🥽','Augmented & Virtual Reality','AR/VR labs (Labster, zSpace) immerse students in molecular structures, dissections, or space exploration — impossible in traditional labs.','card-blue animate-in')}
+      ${card('🤖','AI-Powered Adaptive Learning','AI tutors and adaptive platforms personalize STEM learning pathways, providing real-time feedback and differentiated challenges.','card-cyan animate-in')}
+      ${card('🌐','Global Collaboration','Online STEM platforms enable cross-country collaborative experiments, connecting Philippine classrooms with students worldwide.','card-green animate-in')}
+      ${card('🏆','Gamification & Leaderboards','Competitive and collaborative game mechanics increase motivation, attendance, and time-on-task in laboratory settings.','card-purple animate-in')}
+      ${card('📱','Mobile Science Labs','Smartphone sensors (accelerometers, cameras, microphones) turn mobile devices into portable laboratory instruments.','card-teal animate-in')}
+      ${card('♾️','Maker Education & Fab Labs','3D printing, laser cutting, and electronics fabrication bring engineering design into any school laboratory.','card-orange animate-in')}
+    </div>
+  `);
+}
+
+// --- SLIDE 17 — ONLINE REFERENCES ---
+function buildSlide17() {
+  return slideShell(17, `
+    <div class="ref-heading animate-in">🌐 Online References (APA 7th Edition)</div>
+    <div class="animate-in">
+      <div class="ref-item">Department of Education, Philippines. (2013). <em>K to 12 STEM strand curriculum guide.</em> <a href="https://www.deped.gov.ph/" target="_blank">https://www.deped.gov.ph/</a></div>
+      <div class="ref-item">National Science Foundation. (2023). <em>STEM education research and evaluation.</em> <a href="https://www.nsf.gov/stem" target="_blank">https://www.nsf.gov/stem</a></div>
+      <div class="ref-item">UNESCO. (2021). <em>Cracking the code: Girls' and women's education in science, technology, engineering and mathematics (STEM).</em> <a href="https://unesdoc.unesco.org/ark:/48223/pf0000253479" target="_blank">https://unesdoc.unesco.org/</a></div>
+      <div class="ref-item">National Education Association. (2022). <em>STEM guide for educators: Preparing students for the future workforce.</em> <a href="https://www.nea.org/resource-library/stem-education" target="_blank">https://www.nea.org/</a></div>
+      <div class="ref-item">PhET Interactive Simulations. (2024). <em>Free online physics, chemistry, biology, earth science and math simulations.</em> University of Colorado Boulder. <a href="https://phet.colorado.edu" target="_blank">https://phet.colorado.edu</a></div>
+      <div class="ref-item">Krajcik, J., & Shin, N. (2014). Project-based learning. In R. K. Sawyer (Ed.), <em>The Cambridge handbook of the learning sciences</em> (2nd ed., pp. 275–297). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9781139519526.018" target="_blank">https://doi.org/10.1017/CBO9781139519526.018</a></div>
+      <div class="ref-item">English, L. D. (2016). STEM education K-12: Perspectives on integration. <em>International Journal of STEM Education, 3</em>(1), 1–8. <a href="https://doi.org/10.1186/s40594-016-0036-1" target="_blank">https://doi.org/10.1186/s40594-016-0036-1</a></div>
+      <div class="ref-item">Bybee, R. W. (2010). Advancing STEM education: A 2020 vision. <em>Technology and Engineering Teacher, 70</em>(1), 30–35. <a href="https://www.iteea.org/" target="_blank">https://www.iteea.org/</a></div>
+    </div>
+  `);
+}
+
+// --- SLIDE 18 — BOOK REFERENCES ---
+function buildSlide18() {
+  return slideShell(18, `
+    <div class="ref-heading animate-in">📖 Book References (APA 7th Edition)</div>
+    <div class="animate-in">
+      <div class="ref-item">Bybee, R. W. (2013). <em>The case for STEM education: Challenges and opportunities.</em> National Science Teachers Association Press.</div>
+      <div class="ref-item">Honey, M., Pearson, G., & Schweingruber, H. (Eds.). (2014). <em>STEM integration in K-12 education: Status, prospects, and an agenda for research.</em> National Academies Press.</div>
+      <div class="ref-item">Johnson, C. C., Peters-Burton, E. E., & Moore, T. J. (Eds.). (2015). <em>STEM road map: A framework for integrated STEM education.</em> Routledge.</div>
+      <div class="ref-item">National Research Council. (2012). <em>A framework for K-12 science education: Practices, crosscutting concepts, and core ideas.</em> National Academies Press.</div>
+      <div class="ref-item">Linn, M. C., & Eylon, B.-S. (2011). <em>Science learning and instruction: Taking advantage of technology to promote knowledge integration.</em> Routledge.</div>
+      <div class="ref-item">Krajcik, J. S., & Czerniak, C. M. (2018). <em>Teaching science in elementary and middle school: A project-based approach</em> (4th ed.). Routledge.</div>
+      <div class="ref-item">Stohlmann, M., Moore, T. J., & Roehrig, G. H. (2012). Considerations for teaching integrated STEM education. <em>Journal of Pre-College Engineering Education Research, 2</em>(1), 28–34. https://doi.org/10.5703/1288284314653</div>
+      <div class="ref-item">Trefil, J., & Hazen, R. M. (2016). <em>The sciences: An integrated approach</em> (9th ed.). John Wiley & Sons.</div>
+    </div>
+  `);
+}
+
+// =====================================================================
+// BUILD SIDEBAR
+// =====================================================================
+function buildSidebar() {
+  const container = document.getElementById('sidebar-thumbs');
+  container.innerHTML = '';
+  SLIDES_META.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'slide-thumb' + (i === 0 ? ' active' : '');
+    div.id = 'thumb-' + i;
+    div.innerHTML = `<span class="snum">${String(i+1).padStart(2,'0')}</span><span class="stitle">${m.icon} ${m.title}</span>`;
+    div.onclick = () => goToSlide(i);
+    container.appendChild(div);
+  });
+}
+
+// =====================================================================
+// BUILD MENU
+// =====================================================================
+function buildMenu() {
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = '';
+  SLIDES_META.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    div.innerHTML = `<div class="mi-icon">${m.icon}</div><div class="mi-num">SLIDE ${String(i+1).padStart(2,'0')}</div><div class="mi-name">${m.title}</div>`;
+    div.onclick = () => { goToSlide(i); closeMenu(); };
+    grid.appendChild(div);
+  });
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function goToSlide(idx) {
+  if (idx < 0 || idx >= TOTAL_SLIDES) return;
+
+  const prev = document.getElementById('slide-' + currentSlide);
+  const next = document.getElementById('slide-' + idx);
+  const going_forward = idx > currentSlide;
+
+  if (prev) { prev.classList.add(going_forward ? 'exit-left' : ''); prev.classList.remove('active'); setTimeout(() => prev.classList.remove('exit-left'), 600); }
+  if (next) { next.classList.add('active'); next.style.transform = going_forward ? 'translateX(60px)' : 'translateX(-60px)'; next.style.opacity = '0'; setTimeout(() => { next.style.transform = ''; next.style.opacity = ''; }, 20); }
+
+  // Update sidebar
+  document.querySelectorAll('.slide-thumb').forEach(t => t.classList.remove('active'));
+  const thumb = document.getElementById('thumb-' + idx);
+  if (thumb) { thumb.classList.add('active'); thumb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+  currentSlide = idx;
+  updateControls();
+
+  // Speaker notes
+  if (notesOpen) updateNotes();
+  if (hintOpen) updateHint();
+
+  // Game init triggers
+  if (idx === 11 && !gameState.l1Initialized) initLevel1();
+  if (idx === 12 && !gameState.l2Initialized) initLevel2();
+  if (idx === 13 && !gameState.l3Initialized) initLevel3();
+  if (idx === 14) showFinalScore();
+}
+
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+function goToGame() { goToSlide(10); }
+
+function updateControls() {
+  document.getElementById('btn-prev').disabled = currentSlide === 0;
+  document.getElementById('btn-next').disabled = currentSlide === TOTAL_SLIDES - 1;
+  document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+  const pct = ((currentSlide + 1) / TOTAL_SLIDES * 100).toFixed(2);
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed', !sidebarOpen);
+}
+
+function toggleMenu() { document.getElementById('menu-overlay').classList.add('show'); }
+function closeMenu() { document.getElementById('menu-overlay').classList.remove('show'); }
+
+function toggleNotes() {
+  notesOpen = !notesOpen;
+  document.getElementById('speaker-notes-panel').classList.toggle('show', notesOpen);
+  if (notesOpen) updateNotes();
+}
+
+function updateNotes() {
+  document.getElementById('notes-text').textContent = CONFIG.speakerNotes[currentSlide] || 'No notes for this slide.';
+}
+
+function toggleHint() {
+  hintOpen = !hintOpen;
+  document.getElementById('hint-panel').classList.toggle('show', hintOpen);
+  if (hintOpen) updateHint();
+}
+
+function updateHint() {
+  document.getElementById('hint-text').textContent = CONFIG.hints[currentSlide] || 'No hint for this slide.';
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('menu-overlay').classList.contains('show')) { if (e.key === 'Escape') closeMenu(); return; }
+  if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'Escape') { closeMenu(); hintOpen = false; notesOpen = false; document.getElementById('hint-panel').classList.remove('show'); document.getElementById('speaker-notes-panel').classList.remove('show'); }
+  if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+});
+
+// =====================================================================
+// GAME ENGINE
+// =====================================================================
+const gameState = {
+  totalScore: 0,
+  l1Score: 0, l2Score: 0, l3Score: 0,
+  l1Correct: 0, l2Correct: 0, l3Correct: 0,
+  l1Initialized: false, l2Initialized: false, l3Initialized: false,
+  currentQ: { l1: 0, l2: 0, l3: 0 },
+  streak: 0, bestStreak: 0,
+  timers: {},
+  timeLeft: { l1: CONFIG.gameTimerSeconds, l2: CONFIG.gameTimerSeconds, l3: CONFIG.gameTimerSeconds },
+  qResults: { l1: [], l2: [], l3: [] },
+};
+
+function initGame() { /* called when entering game slide */ }
+
+// =====================================================================
+// LEVEL 1 — Vocabulary Match (drag term → definition)
+// =====================================================================
+function initLevel1() {
+  gameState.l1Initialized = true;
+  gameState.currentQ.l1 = 0;
+  gameState.l1Score = 0;
+  gameState.timeLeft.l1 = CONFIG.gameTimerSeconds;
+  gameState.qResults.l1 = [];
+  startTimer('l1', 'g-timer', CONFIG.gameTimerSeconds, () => {
+    showFeedback('g-feedback', false, '⏱ Time\'s up! Moving to next level...');
+    setTimeout(() => advanceToL2(), 2000);
+  });
+  renderL1Question();
+}
+
+function renderL1Question() {
+  const qIdx = gameState.currentQ.l1;
+  const q = LEVEL1_QUESTIONS[qIdx];
+  const area = document.getElementById('game-question-area');
+  if (!area) return;
+
+  updateDots('g-dots', 5, qIdx, gameState.qResults.l1);
+  document.getElementById('g-qnum').textContent = qIdx + 1;
+  document.getElementById('g-score').textContent = gameState.l1Score;
+  document.getElementById('game-progress-fill').style.width = (qIdx / 5 * 100) + '%';
+
+  area.innerHTML = `
+    <div class="dnd-question">
+      <div class="dnd-instruction"><strong>Question ${qIdx+1}:</strong> Drag the correct term to match the definition below.</div>
+      <div class="drag-items-row" id="l1-terms">
+        ${shuffleArray(LEVEL1_QUESTIONS.map(x => x.term)).map(t => `
+          <div class="drag-item" draggable="true" data-term="${t}" id="term-${t.replace(/\s/g,'_')}"
+            ondragstart="onDragStart(event)"
+            ontouchstart="onTouchStart(event)">${t}</div>
+        `).join('')}
+      </div>
+      <div class="drop-zones-grid">
+        <div class="drop-zone-row">
+          <div class="drop-zone-label">${q.definition}</div>
+          <div class="drop-zone" id="l1-drop"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDropL1(event)"
+            ontouchend="onTouchEndL1(event)">
+            <span id="l1-drop-placeholder" style="font-size:0.72rem;color:var(--text-muted)">Drop term here</span>
+          </div>
+        </div>
+      </div>
+      <div class="game-action-row">
+        <button class="game-btn check" onclick="checkL1()">✓ Check</button>
+        <button class="game-btn reset-q" onclick="renderL1Question()">↺ Reset</button>
+        <div class="feedback-banner" id="g-feedback"></div>
+      </div>
+    </div>
+  `;
+}
+
+let draggedItem = null;
+let touchItem = null;
+let touchClone = null;
+
+function onDragStart(e) {
+  draggedItem = e.target;
+  e.target.classList.add('dragging');
+  e.dataTransfer.setData('text/plain', e.target.dataset.term || e.target.dataset.text || e.target.textContent);
+  setTimeout(() => e.target.classList.add('placed'), 0);
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+}
+
+function onDragLeave(e) { e.currentTarget.classList.remove('dragover'); }
+
+function onDropL1(e) {
+  e.preventDefault();
+  const zone = e.currentTarget;
+  zone.classList.remove('dragover');
+  const term = e.dataTransfer.getData('text/plain');
+  if (draggedItem) draggedItem.classList.remove('placed', 'dragging');
+  zone.innerHTML = `<div class="placed-item"><span>${term}</span> <span class="remove-btn" onclick="resetL1Drop()">✕</span></div>`;
+  zone.dataset.placed = term;
+}
+
+function resetL1Drop() {
+  const zone = document.getElementById('l1-drop');
+  zone.innerHTML = '<span style="font-size:0.72rem;color:var(--text-muted)">Drop term here</span>';
+  delete zone.dataset.placed;
+}
+
+function checkL1() {
+  const zone = document.getElementById('l1-drop');
+  const placed = zone.dataset.placed;
+  const correct = LEVEL1_QUESTIONS[gameState.currentQ.l1].term;
+  const isCorrect = placed && placed === correct;
+
+  zone.classList.toggle('correct', isCorrect);
+  zone.classList.toggle('incorrect', !isCorrect);
+
+  const fb = document.getElementById('g-feedback');
+  if (isCorrect) {
+    const pts = CONFIG.pointsPerCorrect;
+    gameState.l1Score += pts;
+    gameState.totalScore += pts;
+    gameState.streak++;
+    if (gameState.streak > gameState.bestStreak) gameState.bestStreak = gameState.streak;
+    gameState.qResults.l1.push('correct');
+    gameState.l1Correct++;
+    showFeedback('g-feedback', true, `✅ Correct! +${pts} pts`);
+  } else {
+    gameState.streak = 0;
+    gameState.qResults.l1.push('incorrect');
+    showFeedback('g-feedback', false, `❌ Incorrect. The correct term was: <strong>${correct}</strong>`);
+  }
+
+  document.getElementById('g-score').textContent = gameState.l1Score;
+  updateDots('g-dots', 5, gameState.currentQ.l1, gameState.qResults.l1);
+
+  setTimeout(() => {
+    gameState.currentQ.l1++;
+    if (gameState.currentQ.l1 < 5) {
+      renderL1Question();
+    } else {
+      clearTimer('l1');
+      document.getElementById('game-progress-fill').style.width = '100%';
+      document.getElementById('game-question-area').innerHTML = `
+        <div class="score-screen">
+          <div class="badge-emoji">🟦</div>
+          <h3 style="font-family:var(--font-display);color:var(--accent-cyan)">Level 1 Complete!</h3>
+          <p style="color:var(--text-secondary)">Score: <strong style="color:var(--accent-green)">${gameState.l1Score}</strong> | Correct: ${gameState.l1Correct}/5</p>
+          <button class="game-btn submit" onclick="advanceToL2()">▶ Continue to Level 2</button>
+        </div>`;
+    }
+  }, 1800);
+}
+
+function advanceToL2() { goToSlide(12); if (!gameState.l2Initialized) initLevel2(); }
+function advanceToL3() { goToSlide(13); if (!gameState.l3Initialized) initLevel3(); }
+
+// =====================================================================
+// LEVEL 2 — Process Ordering
+// =====================================================================
+function initLevel2() {
+  gameState.l2Initialized = true;
+  gameState.currentQ.l2 = 0;
+  gameState.l2Score = 0;
+  gameState.timeLeft.l2 = CONFIG.gameTimerSeconds;
+  gameState.qResults.l2 = [];
+  startTimer('l2', 'g2-timer', CONFIG.gameTimerSeconds, () => {
+    setTimeout(() => advanceToL3(), 2000);
+  });
+  renderL2Question();
+}
+
+function renderL2Question() {
+  const qIdx = gameState.currentQ.l2;
+  const q = LEVEL2_QUESTIONS[qIdx];
+  const area = document.getElementById('game2-question-area');
+  if (!area) return;
+
+  updateDots('g2-dots', 5, qIdx, gameState.qResults.l2);
+  document.getElementById('g2-qnum').textContent = qIdx + 1;
+  document.getElementById('g2-score').textContent = gameState.l2Score;
+  document.getElementById('game2-progress-fill').style.width = (qIdx / 5 * 100) + '%';
+
+  const shuffled = shuffleArray([...q.steps]);
+
+  area.innerHTML = `
+    <div class="dnd-question">
+      <div class="dnd-instruction"><strong>Question ${qIdx+1}:</strong> ${q.instruction}</div>
+      <div class="order-pool" id="l2-pool">
+        ${shuffled.map((s, i) => `
+          <div class="order-item" draggable="true" data-text="${s}" id="oi-${i}"
+            ondragstart="onOrderDragStart(event)"
+            ontouchstart="onTouchStart(event)">${s}</div>
+        `).join('')}
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-muted);margin:4px 0 8px;">Drag to arrange in the correct sequence:</p>
+      <div class="order-sequence" id="l2-sequence">
+        ${q.steps.map((_, i) => `
+          <div class="order-slot" id="l2-slot-${i}"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDropL2(event, ${i})"
+            ontouchend="onTouchEndL2(event, ${i})">
+            <span class="slot-num">Step ${i+1}</span>
+            <span class="slot-ph" style="font-size:0.68rem;color:var(--text-muted)">Drop here</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="game-action-row" style="margin-top:12px;">
+        <button class="game-btn check" onclick="checkL2()">✓ Check Order</button>
+        <button class="game-btn reset-q" onclick="renderL2Question()">↺ Reset</button>
+        <div class="feedback-banner" id="g2-feedback"></div>
+      </div>
+    </div>
+  `;
+}
+
+let orderDragItem = null;
+function onOrderDragStart(e) {
+  orderDragItem = e.target;
+  e.dataTransfer.setData('text/plain', e.target.dataset.text);
+  e.target.classList.add('dragging');
+}
+
+function onDropL2(e, slotIdx) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const text = e.dataTransfer.getData('text/plain');
+  if (orderDragItem) orderDragItem.classList.remove('dragging');
+  const slot = document.getElementById('l2-slot-' + slotIdx);
+  slot.innerHTML = `<span class="slot-num">Step ${slotIdx+1}</span>
+    <div class="placed-item">
+      <span>${text}</span>
+      <span class="remove-btn" onclick="clearL2Slot(${slotIdx},'${text.replace(/'/g,"\\'")}')">✕</span>
+    </div>`;
+  slot.dataset.placed = text;
+  if (orderDragItem) orderDragItem.style.display = 'none';
+}
+
+function clearL2Slot(slotIdx, text) {
+  const slot = document.getElementById('l2-slot-' + slotIdx);
+  slot.innerHTML = `<span class="slot-num">Step ${slotIdx+1}</span><span class="slot-ph" style="font-size:0.68rem;color:var(--text-muted)">Drop here</span>`;
+  delete slot.dataset.placed;
+  // Re-show pool item
+  document.querySelectorAll('.order-item').forEach(el => {
+    if (el.dataset.text === text) el.style.display = '';
+  });
+}
+
+function checkL2() {
+  const q = LEVEL2_QUESTIONS[gameState.currentQ.l2];
+  let allCorrect = true;
+  q.steps.forEach((step, i) => {
+    const slot = document.getElementById('l2-slot-' + i);
+    const placed = slot ? slot.dataset.placed : null;
+    const correct = placed === step;
+    if (slot) { slot.classList.toggle('correct', correct); slot.classList.toggle('incorrect', !correct); }
+    if (!correct) allCorrect = false;
+  });
+
+  const isCorrect = allCorrect;
+  const pts = isCorrect ? CONFIG.pointsPerCorrect : Math.floor(CONFIG.pointsPerCorrect / 2);
+  gameState.l2Score += pts;
+  gameState.totalScore += pts;
+  gameState.qResults.l2.push(isCorrect ? 'correct' : 'incorrect');
+  if (isCorrect) gameState.l2Correct++;
+  document.getElementById('g2-score').textContent = gameState.l2Score;
+  updateDots('g2-dots', 5, gameState.currentQ.l2, gameState.qResults.l2);
+
+  showFeedback('g2-feedback', isCorrect,
+    isCorrect ? `✅ Perfect order! +${pts} pts` : `❌ Some steps were out of order. +${pts} partial pts`);
+
+  setTimeout(() => {
+    gameState.currentQ.l2++;
+    if (gameState.currentQ.l2 < 5) {
+      renderL2Question();
+    } else {
+      clearTimer('l2');
+      document.getElementById('game2-progress-fill').style.width = '100%';
+      document.getElementById('game2-question-area').innerHTML = `
+        <div class="score-screen">
+          <div class="badge-emoji">🟩</div>
+          <h3 style="font-family:var(--font-display);color:var(--accent-green)">Level 2 Complete!</h3>
+          <p style="color:var(--text-secondary)">Score: <strong style="color:var(--accent-green)">${gameState.l2Score}</strong> | Correct: ${gameState.l2Correct}/5</p>
+          <button class="game-btn submit" onclick="advanceToL3()">▶ Continue to Level 3</button>
+        </div>`;
+    }
+  }, 1800);
+}
+
+// =====================================================================
+// LEVEL 3 — Classification
+// =====================================================================
+function initLevel3() {
+  gameState.l3Initialized = true;
+  gameState.currentQ.l3 = 0;
+  gameState.l3Score = 0;
+  gameState.timeLeft.l3 = CONFIG.gameTimerSeconds;
+  gameState.qResults.l3 = [];
+  startTimer('l3', 'g3-timer', CONFIG.gameTimerSeconds, () => {
+    setTimeout(() => finishGame(), 2000);
+  });
+  renderL3Question();
+}
+
+const BUCKET_COLORS = {
+  S: { label: '🔬 Science', color: 'var(--accent-blue)', bg: 'rgba(0,170,255,0.08)' },
+  T: { label: '💻 Technology', color: 'var(--accent-cyan)', bg: 'rgba(0,229,255,0.08)' },
+  E: { label: '⚙️ Engineering', color: 'var(--accent-green)', bg: 'rgba(0,255,136,0.08)' },
+  M: { label: '📐 Mathematics', color: 'var(--accent-purple)', bg: 'rgba(124,77,255,0.08)' },
+};
+
+function renderL3Question() {
+  const qIdx = gameState.currentQ.l3;
+  const q = LEVEL3_QUESTIONS[qIdx];
+  const area = document.getElementById('game3-question-area');
+  if (!area) return;
+
+  updateDots('g3-dots', 5, qIdx, gameState.qResults.l3);
+  document.getElementById('g3-qnum').textContent = qIdx + 1;
+  document.getElementById('g3-score').textContent = gameState.l3Score;
+  document.getElementById('game3-progress-fill').style.width = (qIdx / 5 * 100) + '%';
+
+  area.innerHTML = `
+    <div class="dnd-question">
+      <div class="dnd-instruction"><strong>Question ${qIdx+1}:</strong> ${q.instruction}</div>
+      <div class="classify-pool" id="l3-pool">
+        ${shuffleArray([...q.items]).map(item => `
+          <div class="classify-item" draggable="true" data-item="${item}"
+            ondragstart="onClassifyDragStart(event)"
+            ontouchstart="onTouchStart(event)">${item}</div>
+        `).join('')}
+      </div>
+      <div class="classify-grid">
+        ${Object.entries(BUCKET_COLORS).map(([key, val]) => `
+          <div class="classify-bucket" id="bucket-${key}"
+            style="border-color:${val.color};background:${val.bg}"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDropL3(event,'${key}')"
+            ontouchend="onTouchEndL3(event,'${key}')">
+            <div class="classify-bucket-label" style="color:${val.color}">${val.label}</div>
+            <div class="bucket-items" id="bucket-items-${key}"></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="game-action-row" style="margin-top:10px;">
+        <button class="game-btn check" onclick="checkL3()">✓ Classify</button>
+        <button class="game-btn reset-q" onclick="renderL3Question()">↺ Reset</button>
+        <div class="feedback-banner" id="g3-feedback"></div>
+      </div>
+    </div>
+  `;
+}
+
+let classifyDragItem = null;
+function onClassifyDragStart(e) {
+  classifyDragItem = e.target;
+  e.dataTransfer.setData('text/plain', e.target.dataset.item);
+  e.target.classList.add('dragging');
+}
+
+function onDropL3(e, bucketKey) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const item = e.dataTransfer.getData('text/plain');
+  if (classifyDragItem) { classifyDragItem.style.display = 'none'; classifyDragItem.classList.remove('dragging'); }
+  const bucketItems = document.getElementById('bucket-items-' + bucketKey);
+  const chip = document.createElement('div');
+  chip.className = 'bucket-chip neutral';
+  chip.dataset.item = item;
+  chip.dataset.bucket = bucketKey;
+  chip.textContent = item;
+  chip.onclick = () => {
+    // Return to pool
+    document.querySelectorAll('.classify-item').forEach(el => { if (el.dataset.item === item) el.style.display = ''; });
+    chip.remove();
+  };
+  bucketItems.appendChild(chip);
+}
+
+function checkL3() {
+  const q = LEVEL3_QUESTIONS[gameState.currentQ.l3];
+  let allCorrect = true;
+  // Time bonus
+  const timeBonus = Math.round((gameState.timeLeft.l3 / CONFIG.gameTimerSeconds) * CONFIG.speedBonusMax);
+
+  Object.keys(q.answers).forEach(key => {
+    const bucketEl = document.getElementById('bucket-items-' + key);
+    if (!bucketEl) return;
+    const chips = bucketEl.querySelectorAll('.bucket-chip');
+    chips.forEach(chip => {
+      const isCorrect = q.answers[key].includes(chip.dataset.item);
+      chip.className = 'bucket-chip ' + (isCorrect ? 'correct' : 'incorrect');
+      if (!isCorrect) allCorrect = false;
+    });
+    // Check items in wrong buckets
+    Object.keys(BUCKET_COLORS).forEach(otherKey => {
+      if (otherKey === key) return;
+      const otherBucket = document.getElementById('bucket-items-' + otherKey);
+      if (!otherBucket) return;
+      otherBucket.querySelectorAll('.bucket-chip').forEach(chip => {
+        if (q.answers[key].includes(chip.dataset.item)) {
+          chip.classList.add('incorrect'); allCorrect = false;
+        }
+      });
+    });
+  });
+
+  const pts = CONFIG.pointsPerCorrect + (allCorrect ? timeBonus : 0);
+  gameState.l3Score += pts;
+  gameState.totalScore += pts;
+  gameState.qResults.l3.push(allCorrect ? 'correct' : 'incorrect');
+  if (allCorrect) gameState.l3Correct++;
+  document.getElementById('g3-score').textContent = gameState.l3Score;
+  updateDots('g3-dots', 5, gameState.currentQ.l3, gameState.qResults.l3);
+
+  showFeedback('g3-feedback', allCorrect,
+    allCorrect ? `✅ Perfect! +${pts} pts (${timeBonus > 0 ? '+' + timeBonus + ' speed bonus' : ''})` : `❌ Some items were misclassified. +${CONFIG.pointsPerCorrect} base pts`);
+
+  setTimeout(() => {
+    gameState.currentQ.l3++;
+    if (gameState.currentQ.l3 < 5) {
+      renderL3Question();
+    } else {
+      clearTimer('l3');
+      document.getElementById('game3-progress-fill').style.width = '100%';
+      document.getElementById('game3-question-area').innerHTML = `
+        <div class="score-screen">
+          <div class="badge-emoji">🟨</div>
+          <h3 style="font-family:var(--font-display);color:var(--accent-orange)">Level 3 Complete!</h3>
+          <p style="color:var(--text-secondary)">Score: <strong style="color:var(--accent-green)">${gameState.l3Score}</strong> | Correct: ${gameState.l3Correct || 0}/5</p>
+          <button class="game-btn submit" onclick="finishGame()">🏆 See Final Score</button>
+        </div>`;
+    }
+  }, 1800);
+}
+
+function finishGame() {
+  saveScore();
+  goToSlide(14);
+}
+
+// =====================================================================
+// FINAL SCORE
+// =====================================================================
+function showFinalScore() {
+  const total = gameState.totalScore;
+  const maxPossible = (CONFIG.pointsPerCorrect * 15) + (CONFIG.speedBonusMax * 5);
+  const accuracy = Math.round((((gameState.l1Correct || 0) + (gameState.l2Correct || 0) + (gameState.l3Correct || 0)) / 15) * 100);
+
+  document.getElementById('final-score-num').textContent = total;
+  document.getElementById('final-accuracy').textContent = accuracy + '%';
+  document.getElementById('final-streak').textContent = gameState.bestStreak;
+
+  // Badge
+  let badge = CONFIG.badges.bronze;
+  if (total >= CONFIG.badges.gold.minScore) badge = CONFIG.badges.gold;
+  else if (total >= CONFIG.badges.silver.minScore) badge = CONFIG.badges.silver;
+  document.getElementById('final-emoji').textContent = badge.emoji;
+  document.getElementById('final-badge-title').textContent = badge.name;
+
+  // Level scores
+  document.getElementById('level-scores-display').innerHTML = `
+    <div class="ls-card"><div class="ls-num">${gameState.l1Score}</div><div class="ls-label">Level 1</div></div>
+    <div class="ls-card"><div class="ls-num">${gameState.l2Score}</div><div class="ls-label">Level 2</div></div>
+    <div class="ls-card"><div class="ls-num">${gameState.l3Score}</div><div class="ls-label">Level 3</div></div>
+  `;
+}
+
+function saveScore() {
+  try {
+    const record = {
+      date: new Date().toLocaleDateString(),
+      total: gameState.totalScore,
+      l1: gameState.l1Score, l2: gameState.l2Score, l3: gameState.l3Score,
+      accuracy: Math.round((((gameState.l1Correct || 0) + (gameState.l2Correct || 0) + (gameState.l3Correct || 0)) / 15) * 100),
+    };
+    localStorage.setItem('stemlab_score', JSON.stringify(record));
+    const saved = document.getElementById('saved-indicator');
+    if (saved) saved.textContent = '✓ Score saved';
+  } catch (e) {}
+}
+
+function restartGame() {
+  gameState.totalScore = 0;
+  gameState.l1Score = 0; gameState.l2Score = 0; gameState.l3Score = 0;
+  gameState.l1Correct = 0; gameState.l2Correct = 0; gameState.l3Correct = 0;
+  gameState.l1Initialized = false; gameState.l2Initialized = false; gameState.l3Initialized = false;
+  gameState.currentQ = { l1: 0, l2: 0, l3: 0 };
+  gameState.streak = 0; gameState.bestStreak = 0;
+  gameState.timeLeft = { l1: CONFIG.gameTimerSeconds, l2: CONFIG.gameTimerSeconds, l3: CONFIG.gameTimerSeconds };
+  gameState.qResults = { l1: [], l2: [], l3: [] };
+  ['l1','l2','l3'].forEach(clearTimer);
+  goToSlide(10);
+}
+
+// =====================================================================
+// TIMER
+// =====================================================================
+function startTimer(key, elId, seconds, onExpire) {
+  clearTimer(key);
+  let s = seconds;
+  gameState.timeLeft[key] = s;
+  const el = document.getElementById(elId);
+  function tick() {
+    if (!el) return;
+    const min = Math.floor(s / 60);
+    const sec = s % 60;
+    el.textContent = `⏱ ${min}:${String(sec).padStart(2,'0')}`;
+    el.className = 'stat-chip timer-display' + (s <= 20 ? ' warning' : '');
+    gameState.timeLeft[key] = s;
+    if (s <= 0) { onExpire && onExpire(); return; }
+    s--;
+    gameState.timers[key] = setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+function clearTimer(key) {
+  if (gameState.timers[key]) { clearTimeout(gameState.timers[key]); delete gameState.timers[key]; }
+}
+
+// =====================================================================
+// HELPERS
+// =====================================================================
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateDots(containerId, total, currentIdx, results) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    if (i < results.length) dot.classList.add(results[i]);
+    else if (i === currentIdx) dot.classList.add('current');
+    el.appendChild(dot);
+  }
+}
+
+function showFeedback(id, isCorrect, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'feedback-banner show ' + (isCorrect ? 'correct-fb' : 'incorrect-fb');
+  el.innerHTML = msg;
+  setTimeout(() => el.classList.remove('show'), 1700);
+}
+
+// =====================================================================
+// TOUCH DRAG SUPPORT
+// =====================================================================
+let touchDraggedEl = null;
+let touchDragData = null;
+
+function onTouchStart(e) {
+  touchDraggedEl = e.currentTarget;
+  touchDragData = touchDraggedEl.dataset.term || touchDraggedEl.dataset.text || touchDraggedEl.dataset.item || touchDraggedEl.textContent.trim();
+  // Create a floating clone
+  if (touchClone) touchClone.remove();
+  touchClone = touchDraggedEl.cloneNode(true);
+  touchClone.style.cssText = 'position:fixed;opacity:0.8;pointer-events:none;z-index:9999;transform:scale(1.05);';
+  document.body.appendChild(touchClone);
+}
+
+document.addEventListener('touchmove', (e) => {
+  if (!touchClone) return;
+  const touch = e.touches[0];
+  touchClone.style.left = (touch.clientX - 40) + 'px';
+  touchClone.style.top = (touch.clientY - 20) + 'px';
+  e.preventDefault();
+}, { passive: false });
+
+function onTouchEndL1(e) {
+  if (!touchDragData) return;
+  if (touchClone) { touchClone.remove(); touchClone = null; }
+  const touch = e.changedTouches[0];
+  const target = document.elementFromPoint(touch.clientX, touch.clientY);
+  const zone = target ? target.closest('#l1-drop') : null;
+  if (zone) {
+    zone.innerHTML = `<div class="placed-item"><span>${touchDragData}</span> <span class="remove-btn" onclick="resetL1Drop()">✕</span></div>`;
+    zone.dataset.placed = touchDragData;
+    if (touchDraggedEl) touchDraggedEl.style.display = 'none';
+  }
+  touchDraggedEl = null; touchDragData = null;
+}
+
+function onTouchEndL2(e, slotIdx) {
+  if (!touchDragData) return;
+  if (touchClone) { touchClone.remove(); touchClone = null; }
+  const touch = e.changedTouches[0];
+  const target = document.elementFromPoint(touch.clientX, touch.clientY);
+  const zone = target ? target.closest('.order-slot') : null;
+  if (zone) {
+    const actualIdx = [...document.querySelectorAll('.order-slot')].indexOf(zone);
+    if (actualIdx >= 0) {
+      zone.innerHTML = `<span class="slot-num">Step ${actualIdx+1}</span>
+        <div class="placed-item"><span>${touchDragData}</span>
+        <span class="remove-btn" onclick="clearL2Slot(${actualIdx},'${touchDragData.replace(/'/g,"\\'")}')">✕</span></div>`;
+      zone.dataset.placed = touchDragData;
+      if (touchDraggedEl) touchDraggedEl.style.display = 'none';
+    }
+  }
+  touchDraggedEl = null; touchDragData = null;
+}
+
+function onTouchEndL3(e, bucketKey) {
+  if (!touchDragData) return;
+  if (touchClone) { touchClone.remove(); touchClone = null; }
+  const touch = e.changedTouches[0];
+  const target = document.elementFromPoint(touch.clientX, touch.clientY);
+  const bucket = target ? target.closest('.classify-bucket') : null;
+  const targetKey = bucket ? Object.keys(BUCKET_COLORS).find(k => bucket.id === 'bucket-' + k) : null;
+  if (targetKey) {
+    const bucketItems = document.getElementById('bucket-items-' + targetKey);
+    const chip = document.createElement('div');
+    chip.className = 'bucket-chip neutral';
+    chip.dataset.item = touchDragData;
+    chip.dataset.bucket = targetKey;
+    chip.textContent = touchDragData;
+    const td = touchDragData;
+    chip.onclick = () => {
+      document.querySelectorAll('.classify-item').forEach(el => { if (el.dataset.item === td) el.style.display = ''; });
+      chip.remove();
+    };
+    bucketItems.appendChild(chip);
+    if (touchDraggedEl) touchDraggedEl.style.display = 'none';
+  }
+  touchDraggedEl = null; touchDragData = null;
+}
+
+// =====================================================================
+// INITIALIZATION
+// =====================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  buildSlides();
+  buildSidebar();
+  buildMenu();
+  updateControls();
+});
+</script>
+</body>
+</html>
